@@ -3,6 +3,13 @@ import { personalBio, seedProjects, seedExperience, seedSkills } from './seedDat
 
 let genAI = null;
 
+const GEMINI_MODELS = [
+  process.env.GEMINI_MODEL,
+  'gemini-3.5-flash-lite',
+  'gemini-3-flash-preview',
+  'gemini-2.5-flash',
+].filter(Boolean);
+
 const getGeminiClient = () => {
   const apiKey = process.env.GEMINI_API_KEY;
   if (!apiKey || apiKey.trim() === '') {
@@ -12,6 +19,23 @@ const getGeminiClient = () => {
     genAI = new GoogleGenerativeAI(apiKey);
   }
   return genAI;
+};
+
+const runWithFallbackModel = async (client, modelConfig, executor) => {
+  let lastError;
+  for (const modelName of GEMINI_MODELS) {
+    try {
+      const model = client.getGenerativeModel({ ...modelConfig, model: modelName });
+      return await executor(model);
+    } catch (err) {
+      lastError = err;
+      const msg = String(err?.message || '');
+      if (!msg.includes('404') && !msg.includes('not found') && !msg.includes('no longer available')) {
+        throw err;
+      }
+    }
+  }
+  throw lastError;
 };
 
 // System prompt giving the assistant authentic, deep knowledge of Abdulla Rauf's career
@@ -128,27 +152,32 @@ export const askAbdullaAI = async (message, chatHistory = []) => {
   }
 
   try {
-    const model = client.getGenerativeModel({
-      model: 'gemini-1.5-flash',
-      systemInstruction: ABDULLA_SYSTEM_CONTEXT,
-    });
+    const mappedHistory = chatHistory
+      .map((item) => ({
+        role: item.role === 'user' ? 'user' : 'model',
+        parts: [{ text: String(item.content || item.text || '').trim() }],
+      }))
+      .filter((item) => item.parts[0].text.length > 0);
 
-    const formattedHistory = chatHistory.map((item) => ({
-      role: item.role === 'user' ? 'user' : 'model',
-      parts: [{ text: item.content || item.text || '' }],
-    }));
+    // Gemini startChat requires history to begin with a 'user' message
+    const firstUserIndex = mappedHistory.findIndex((item) => item.role === 'user');
+    const formattedHistory = firstUserIndex === -1 ? [] : mappedHistory.slice(firstUserIndex);
 
-    const chat = model.startChat({
-      history: formattedHistory,
-      generationConfig: {
-        maxOutputTokens: 500,
-        temperature: 0.7,
-      },
-    });
-
-    const result = await chat.sendMessage(message);
-    const response = await result.response;
-    const text = response.text();
+    const text = await runWithFallbackModel(
+      client,
+      { systemInstruction: ABDULLA_SYSTEM_CONTEXT },
+      async (model) => {
+        const chat = model.startChat({
+          history: formattedHistory,
+          generationConfig: {
+            maxOutputTokens: 500,
+            temperature: 0.7,
+          },
+        });
+        const result = await chat.sendMessage(message);
+        return result.response.text();
+      }
+    );
 
     return {
       reply: text,
@@ -183,7 +212,6 @@ export const summarizeWithAI = async (title, content) => {
   }
 
   try {
-    const model = client.getGenerativeModel({ model: 'gemini-1.5-flash' });
     const prompt = `
 Analyze this technical article titled "${title}":
 """
@@ -196,8 +224,10 @@ Provide an executive technical summary in 2 sentences, followed by 3 bulleted ke
   "keyTakeaways": ["...", "...", "..."]
 }
 `;
-    const result = await model.generateContent(prompt);
-    const text = result.response.text();
+    const text = await runWithFallbackModel(client, {}, async (model) => {
+      const result = await model.generateContent(prompt);
+      return result.response.text();
+    });
     const cleaned = text.replace(/```json/g, '').replace(/```/g, '').trim();
     const parsed = JSON.parse(cleaned);
     return {
@@ -240,7 +270,6 @@ export const generateTechArticleSummary = async ({ title, snippet, source, url }
   }
 
   try {
-    const model = client.getGenerativeModel({ model: 'gemini-1.5-flash' });
     const prompt = `
 You are an expert software architect. Analyze this technology update:
 Title: ${title}
@@ -259,8 +288,10 @@ Return clean JSON:
   "engineerVerdict": "A 1-sentence senior engineer assessment of practical impact"
 }
 `;
-    const result = await model.generateContent(prompt);
-    const text = result.response.text();
+    const text = await runWithFallbackModel(client, {}, async (model) => {
+      const result = await model.generateContent(prompt);
+      return result.response.text();
+    });
     const cleaned = text.replace(/```json/g, '').replace(/```/g, '').trim();
     const parsed = JSON.parse(cleaned);
     return {
@@ -293,10 +324,11 @@ export const generateTagsAI = async (title, content, category) => {
     return ['Flutter', 'Dart', 'Architecture', 'CleanCode'];
   }
   try {
-    const model = client.getGenerativeModel({ model: 'gemini-1.5-flash' });
     const prompt = `Generate 4 to 6 relevant technical keyword tags for this article title: "${title}", category: "${category}". Return clean JSON array: ["Tag1", "Tag2", ...]`;
-    const result = await model.generateContent(prompt);
-    const text = result.response.text();
+    const text = await runWithFallbackModel(client, {}, async (model) => {
+      const result = await model.generateContent(prompt);
+      return result.response.text();
+    });
     const cleaned = text.replace(/```json/g, '').replace(/```/g, '').trim();
     return JSON.parse(cleaned);
   } catch (err) {
@@ -318,7 +350,6 @@ export const generateArticleAI = async (topic, category) => {
     };
   }
   try {
-    const model = client.getGenerativeModel({ model: 'gemini-1.5-flash' });
     const prompt = `
 You are senior software engineer Abdulla Rauf. Write a high-quality, practical engineering blog post on:
 Topic: "${topic}"
@@ -332,8 +363,10 @@ Return clean JSON:
   "tags": ["tag1", "tag2", "tag3"]
 }
 `;
-    const result = await model.generateContent(prompt);
-    const text = result.response.text();
+    const text = await runWithFallbackModel(client, {}, async (model) => {
+      const result = await model.generateContent(prompt);
+      return result.response.text();
+    });
     const cleaned = text.replace(/```json/g, '').replace(/```/g, '').trim();
     return JSON.parse(cleaned);
   } catch (err) {
@@ -355,7 +388,6 @@ export const improveContentAI = async (content, instruction) => {
     return `${content}\n\n*(Note: Enhanced with architectural precision and verified error boundaries)*`;
   }
   try {
-    const model = client.getGenerativeModel({ model: 'gemini-1.5-flash' });
     const prompt = `
 Improve, polish, and enhance this technical engineering content according to the instruction:
 Instruction: "${instruction || 'Enhance technical clarity, fix tone to be authoritative yet accessible, and format with clean Markdown'}"
@@ -367,8 +399,11 @@ ${content}
 
 Return only the improved Markdown content.
 `;
-    const result = await model.generateContent(prompt);
-    return result.response.text().trim();
+    const text = await runWithFallbackModel(client, {}, async (model) => {
+      const result = await model.generateContent(prompt);
+      return result.response.text();
+    });
+    return text.trim();
   } catch (err) {
     return content;
   }

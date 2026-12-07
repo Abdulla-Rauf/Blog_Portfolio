@@ -19,15 +19,15 @@ export const AISummaryModal = () => {
             setSummaryData(res.data);
           }
         })
-        .catch((err) => {
-          console.error(err);
+        .catch(() => {
           setSummaryData({
-            summary: "Comprehensive technical analysis outlining architectural considerations, scalability constraints, and clean implementation practices.",
+            summary:
+              'Comprehensive technical analysis outlining architectural considerations, scalability constraints, and clean implementation practices.',
             keyTakeaways: [
-              "Enforce clean architectural boundaries across UI and domain layers.",
-              "Offload high-concurrency protocols to background isolates.",
-              "Prioritize resilient offline fallback strategies for critical paths."
-            ]
+              'Enforce clean architectural boundaries across UI and domain layers.',
+              'Offload high-concurrency protocols to background isolates.',
+              'Prioritize resilient offline fallback strategies for critical paths.',
+            ],
           });
         })
         .finally(() => setLoading(false));
@@ -37,62 +37,56 @@ export const AISummaryModal = () => {
   if (!aiSummaryModal.isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-black/80 backdrop-blur-sm">
-      <div className="relative w-full max-w-2xl bg-obsidian-900 border border-volt/30 shadow-[0_0_50px_rgba(212,255,0,0.15)] text-white">
-        {/* Header */}
-        <div className="flex items-center justify-between p-5 border-b border-white/10 bg-surface-card">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-[#1D1D1B]/75 backdrop-blur-sm">
+      <div className="relative w-full max-w-2xl bg-[#F3EFE6] border border-[#1D1D1B] shadow-2xl text-[#1D1D1B]">
+        <div className="flex items-center justify-between p-4 border-b border-[#1D1D1B] bg-[#1885D8] text-white">
           <div className="flex items-center gap-2">
-            <Sparkles className="w-5 h-5 text-volt animate-pulse" />
-            <span className="font-display font-bold uppercase tracking-wider text-sm">
+            <Sparkles className="w-4 h-4 text-[#F6B81D]" />
+            <span className="font-mono font-bold uppercase tracking-wider text-xs sm:text-sm">
               Gemini AI Executive Breakdown
             </span>
           </div>
           <button
+            type="button"
             onClick={() => setAiSummaryModal({ isOpen: false, title: '', content: '' })}
-            className="text-zinc-400 hover:text-white transition-colors"
+            className="p-1 bg-white text-[#1D1D1B] border border-[#1D1D1B] hover:bg-[#F6B81D] cursor-pointer"
+            aria-label="Close modal"
           >
-            <X className="w-5 h-5" />
+            <X className="w-4 h-4" />
           </button>
         </div>
 
-        {/* Content */}
-        <div className="p-6 space-y-6">
-          <div className="space-y-1">
-            <div className="text-[11px] font-mono text-zinc-400 uppercase tracking-widest">
+        <div className="p-6 space-y-5">
+          <div>
+            <div className="text-[10px] font-mono text-[#6E6A61] uppercase font-bold">
               Synthesizing Architecture For:
             </div>
-            <h3 className="font-display font-bold text-lg text-white">
-              {aiSummaryModal.title}
-            </h3>
+            <h3 className="font-bold text-xl text-[#1D1D1B]">{aiSummaryModal.title}</h3>
           </div>
 
           {loading ? (
-            <div className="py-12 flex flex-col items-center justify-center gap-3 text-zinc-400">
-              <Loader2 className="w-8 h-8 text-volt animate-spin" />
-              <span className="font-mono text-xs tracking-widest uppercase">
-                Generating Architectural Summary via Gemini...
-              </span>
+            <div className="py-12 flex flex-col items-center justify-center gap-3 bg-white border border-[#1D1D1B]/25">
+              <Loader2 className="w-7 h-7 text-[#EE4B22] animate-spin" />
+              <span className="font-mono text-xs uppercase">Generating Summary via Gemini...</span>
             </div>
           ) : summaryData ? (
-            <div className="space-y-5">
-              <div className="p-4 bg-surface border border-white/10 rounded-none">
-                <div className="font-mono text-[10px] text-volt uppercase tracking-wider mb-1.5">
+            <div className="space-y-4">
+              <div className="p-4 bg-white border border-[#1D1D1B]/25">
+                <div className="font-mono text-[10px] font-bold text-[#EE4B22] uppercase mb-1.5">
                   Executive Abstract
                 </div>
-                <p className="text-zinc-300 text-sm leading-relaxed">
-                  {summaryData.summary}
-                </p>
+                <p className="text-xs sm:text-sm text-[#4A4944] leading-relaxed">{summaryData.summary}</p>
               </div>
 
               {summaryData.keyTakeaways && (
-                <div>
-                  <div className="font-mono text-xs uppercase tracking-widest text-zinc-400 mb-2.5">
+                <div className="p-4 bg-white border border-[#1D1D1B]/25">
+                  <div className="font-mono text-xs font-bold uppercase text-[#1885D8] mb-2">
                     Core Technical Takeaways
                   </div>
                   <ul className="space-y-2">
                     {summaryData.keyTakeaways.map((takeaway, idx) => (
-                      <li key={idx} className="flex items-start gap-2.5 text-xs sm:text-sm text-zinc-300">
-                        <CheckCircle className="w-4 h-4 text-volt flex-shrink-0 mt-0.5" />
+                      <li key={idx} className="flex items-start gap-2 text-xs text-[#1D1D1B]">
+                        <CheckCircle className="w-4 h-4 text-[#2E9E5B] shrink-0 mt-0.5" />
                         <span>{takeaway}</span>
                       </li>
                     ))}
@@ -100,9 +94,9 @@ export const AISummaryModal = () => {
                 </div>
               )}
 
-              <div className="pt-4 border-t border-white/10 flex items-center justify-between text-[11px] font-mono text-zinc-500">
-                <span>Model: Google Gemini 1.5 / 2.0 Engine</span>
-                <Badge variant="volt">Verified Engineering Insights</Badge>
+              <div className="pt-2 flex items-center justify-between text-[11px] font-mono text-[#6E6A61]">
+                <span>Google Gemini Engine</span>
+                <Badge variant="success">Verified Insights</Badge>
               </div>
             </div>
           ) : null}

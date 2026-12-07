@@ -13,11 +13,11 @@ export const chatWithAI = async (req, res) => {
       return res.status(400).json({ success: false, message: 'Message exceeds maximum length of 1,000 characters.' });
     }
 
-    // Sanitize and limit conversation history window
+    // Sanitize and limit conversation history window (supports both content and text fields)
     let safeHistory = [];
     if (Array.isArray(history)) {
       safeHistory = history.slice(-20).filter(
-        (h) => h && typeof h === 'object' && typeof h.text === 'string'
+        (h) => h && typeof h === 'object' && (typeof h.content === 'string' || typeof h.text === 'string')
       );
     }
 

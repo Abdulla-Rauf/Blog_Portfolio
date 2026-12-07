@@ -1,80 +1,55 @@
 import React from 'react';
-import { Bot, Sparkles, MessageSquare, CreditCard, CheckCircle2, UserCheck, Smartphone } from 'lucide-react';
+import { motion } from 'framer-motion';
 
 export const TalentBayAIVisual = () => {
   return (
-    <div className="relative w-full aspect-[4/3] bg-obsidian-950 border border-white/15 p-5 sm:p-6 flex flex-col justify-between overflow-hidden group-hover:border-volt/40 transition-colors select-none">
-      {/* Background Subtle Gradient */}
-      <div className="absolute top-0 right-0 w-64 h-64 bg-volt/5 rounded-full blur-3xl pointer-events-none" />
-
-      {/* Top Header: Dual App Platform Indicator */}
-      <div className="relative z-10 flex items-center justify-between border-b border-white/10 pb-3 font-mono text-[10px]">
-        <div className="flex items-center gap-2">
-          <Smartphone className="w-3.5 h-3.5 text-volt" />
-          <span className="text-white font-bold uppercase tracking-wider">Dual Flutter Applications</span>
-        </div>
-        <span className="px-2 py-0.5 bg-volt/10 text-volt border border-volt/30 uppercase tracking-widest font-bold">
-          Play Store & App Store
-        </span>
-      </div>
-
-      {/* Center: AI Matching Engine Card & Chat Preview */}
-      <div className="relative z-10 my-auto py-3 space-y-3">
-        {/* Gemini AI Matching Engine Card */}
-        <div className="p-3.5 bg-surface-card border border-white/10 space-y-2.5">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <Bot className="w-4 h-4 text-volt" />
-              <span className="font-display font-bold text-xs text-white uppercase tracking-wider">
-                Gemini AI Candidate Matching
-              </span>
-            </div>
-            <span className="font-mono text-[10px] text-volt font-bold">~40% Faster</span>
-          </div>
-
-          <div className="p-2.5 bg-obsidian-900 border border-white/5 flex items-center justify-between font-mono text-xs">
-            <div className="space-y-0.5">
-              <div className="text-[10px] text-zinc-400">SENIOR FLUTTER ENGINEER</div>
-              <div className="text-white font-bold">Skill Assessment Passed</div>
-            </div>
-            <div className="text-right">
-              <div className="text-[9px] text-zinc-500">SEMANTIC MATCH</div>
-              <div className="text-sm font-black text-emerald-400">96.8%</div>
-            </div>
-          </div>
-        </div>
-
-        {/* Real-Time Chat & Subscription Row */}
-        <div className="grid grid-cols-2 gap-2 font-mono text-xs">
-          <div className="p-2.5 bg-surface border border-white/10 space-y-1">
-            <div className="flex items-center gap-1.5 text-zinc-400 text-[10px]">
-              <MessageSquare className="w-3.5 h-3.5 text-volt" />
-              <span>Real-Time Chat</span>
-            </div>
-            <div className="text-white font-bold text-[11px] truncate">
-              Firestore Sync & FCM
-            </div>
-          </div>
-
-          <div className="p-2.5 bg-surface border border-white/10 space-y-1">
-            <div className="flex items-center gap-1.5 text-zinc-400 text-[10px]">
-              <CreditCard className="w-3.5 h-3.5 text-emerald-400" />
-              <span>Subscription Engine</span>
-            </div>
-            <div className="text-white font-bold text-[11px] truncate">
-              Razorpay Webhooks
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* Bottom Architectural Seal */}
-      <div className="relative z-10 flex items-center justify-between pt-3 border-t border-white/10 font-mono text-[10px] text-zinc-400">
-        <span>Clean Architecture (BLoC/Cubit)</span>
-        <span className="text-white font-medium flex items-center gap-1">
-          <CheckCircle2 className="w-3 h-3 text-volt" /> 99% Crash-Free Rate
-        </span>
-      </div>
+    <div className="w-full h-40 bg-[#FAF8F3] border border-[#1D1D1B]/15 p-3 flex items-center justify-center relative overflow-hidden select-none">
+      {/* Sketchbook Line-Art Matching Reference Card 2 ("Daily Sketch") with Live AI Match Meter */}
+      <svg viewBox="0 0 220 120" className="w-full h-full">
+        <rect x="25" y="18" width="170" height="86" fill="#FFFFFF" stroke="#1D1D1B" strokeWidth="1.5" />
+        <line x1="25" y1="36" x2="195" y2="36" stroke="#1D1D1B" strokeWidth="1" />
+        <motion.circle
+          cx="36"
+          cy="27"
+          r="3"
+          fill="#F27BA5"
+          animate={{ scale: [1, 1.35, 1] }}
+          transition={{ duration: 1.8, repeat: Infinity }}
+        />
+        <motion.circle
+          cx="46"
+          cy="27"
+          r="3"
+          fill="#F6B81D"
+          animate={{ scale: [1, 1.35, 1] }}
+          transition={{ duration: 1.8, repeat: Infinity, delay: 0.3 }}
+        />
+        <motion.circle
+          cx="56"
+          cy="27"
+          r="3"
+          fill="#1885D8"
+          animate={{ scale: [1, 1.35, 1] }}
+          transition={{ duration: 1.8, repeat: Infinity, delay: 0.6 }}
+        />
+        <text x="110" y="64" textAnchor="middle" fontFamily="'IBM Plex Mono', monospace" fontSize="11" fontWeight="700" fill="#1D1D1B">
+          GEMINI AI MATCH: 96.8%
+        </text>
+        <rect x="50" y="74" width="120" height="12" fill="#EAE3D5" stroke="#1D1D1B" strokeWidth="1" />
+        <motion.rect
+          x="50"
+          y="74"
+          height="12"
+          fill="#F6B81D"
+          stroke="#1D1D1B"
+          strokeWidth="1"
+          animate={{ width: [72, 108, 96] }}
+          transition={{ duration: 3.4, repeat: Infinity, repeatType: 'reverse', ease: 'easeInOut' }}
+        />
+      </svg>
+      <span className="absolute bottom-2 right-2 font-mono text-[9px] font-bold text-[#1D1D1B] bg-[#F27BA5] px-1.5 py-0.5">
+        ~40% FASTER
+      </span>
     </div>
   );
 };

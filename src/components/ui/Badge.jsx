@@ -1,14 +1,15 @@
 import React from 'react';
 
 export const Badge = ({ children, variant = 'default', size = 'sm', className = '' }) => {
-  const baseStyles = 'inline-flex items-center font-mono font-medium rounded-none uppercase select-none tracking-wider';
+  const baseStyles =
+    'inline-flex items-center font-mono font-bold rounded-none uppercase select-none tracking-wider';
 
   const variants = {
-    default: 'bg-surface-card text-zinc-300 border border-white/10',
-    volt: 'bg-volt/10 text-volt border border-volt/30',
-    white: 'bg-white/10 text-white border border-white/20',
-    outline: 'border border-zinc-700 text-zinc-400',
-    success: 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/30',
+    default: 'bg-[#EAE3D5] text-[#1D1D1B]',
+    volt: 'bg-[#F6B81D] text-[#1D1D1B]',
+    white: 'bg-white text-[#1D1D1B] border border-[#1D1D1B]/30',
+    outline: 'border border-[#1D1D1B] text-[#1D1D1B]',
+    success: 'bg-[#2E9E5B] text-white',
   };
 
   const sizes = {
@@ -18,7 +19,7 @@ export const Badge = ({ children, variant = 'default', size = 'sm', className = 
   };
 
   return (
-    <span className={`${baseStyles} ${variants[variant]} ${sizes[size]} ${className}`}>
+    <span className={`${baseStyles} ${variants[variant] || variants.default} ${sizes[size]} ${className}`}>
       {children}
     </span>
   );

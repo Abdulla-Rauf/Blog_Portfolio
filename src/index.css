@@ -4,74 +4,107 @@
 
 @layer base {
   :root {
-    color-scheme: dark;
+    color-scheme: light;
   }
 
   html {
     scroll-behavior: smooth;
-    font-family: 'Inter', system-ui, -apple-system, sans-serif;
-    background-color: #060608;
+    font-family: 'Space Grotesk', system-ui, -apple-system, sans-serif;
+    background-color: #F3EFE6;
+    color: #1D1D1B;
     overflow-x: hidden;
   }
 
   body {
-    background-color: #060608;
-    color: #F4F4F5;
+    background-color: #F3EFE6;
+    color: #1D1D1B;
     overflow-x: hidden;
     width: 100%;
   }
 
   h1, h2, h3, .font-display {
-    font-family: 'Manrope', 'Inter', system-ui, sans-serif;
-    letter-spacing: -0.035em;
+    font-family: 'Space Grotesk', system-ui, sans-serif;
+    letter-spacing: -0.025em;
   }
 }
 
-/* Custom Editorial Scrollbar */
+/* Notebook Scrollbar */
 ::-webkit-scrollbar {
-  width: 5px;
+  width: 7px;
+  height: 7px;
 }
 ::-webkit-scrollbar-track {
-  background: #060608;
+  background: #F3EFE6;
 }
 ::-webkit-scrollbar-thumb {
-  background: #1F1F28;
-  border-radius: 2px;
+  background: #1D1D1B;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #D4FF00;
+  background: #EE4B22;
 }
 
-/* Editorial Minimalist Cards */
-.editorial-card {
-  background: #0D0D11;
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+/* Hairline Swiss/Japanese Notebook Dividers */
+.notebook-border {
+  border-color: rgba(29, 29, 27, 0.22);
 }
 
-.editorial-card:hover {
-  border-color: rgba(255, 255, 255, 0.22);
-  background: #121218;
+.notebook-card {
+  background-color: #FFFFFF;
+  border: 1px solid rgba(29, 29, 27, 0.2);
+  transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
 }
 
-/* Abstract Tech Canvas Grid */
-.bg-editorial-grid {
-  background-size: 50px 50px;
-  background-image: 
-    linear-gradient(to right, rgba(255, 255, 255, 0.025) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+.notebook-card:hover {
+  border-color: #1D1D1B;
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(29, 29, 27, 0.08);
 }
 
-/* Subtle glow for interactive tech elements */
-.volt-glow {
-  box-shadow: 0 0 25px rgba(212, 255, 0, 0.2);
+.notebook-btn {
+  border: 1px solid #1D1D1B;
+  background-color: #F3EFE6;
+  color: #1D1D1B;
+  transition: background-color 0.15s ease, color 0.15s ease, transform 0.12s ease;
 }
 
-/* Numbers in editorial style */
-.editorial-num {
-  font-family: 'Manrope', sans-serif;
-  font-weight: 900;
-  letter-spacing: -0.05em;
-  color: rgba(255, 255, 255, 0.12);
-  line-height: 0.85;
+.notebook-btn:hover {
+  background-color: #1D1D1B;
+  color: #F3EFE6;
+}
+
+/* Taped Sticky Note Effect */
+.notebook-tape {
+  position: relative;
+  transform: rotate(-1.5deg);
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease;
+}
+.notebook-tape:hover {
+  transform: rotate(0deg) translateY(-3px);
+  box-shadow: 0 10px 24px rgba(29, 29, 27, 0.1);
+}
+.notebook-tape::before {
+  content: '';
+  position: absolute;
+  top: -7px;
+  left: 50%;
+  transform: translateX(-50%) rotate(-2deg);
+  width: 44px;
+  height: 14px;
+  background-color: rgba(154, 214, 152, 0.72);
+  border: 1px solid rgba(29, 29, 27, 0.15);
+}
+
+/* Marquee pause on hover */
+.hover-pause:hover .animate-marquee {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-marquee,
+  .animate-float-slow,
+  .animate-float-tilt,
+  .animate-wiggle-slow,
+  .animate-spin-slow {
+    animation: none !important;
+  }
 }

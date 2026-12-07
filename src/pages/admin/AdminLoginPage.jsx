@@ -1,44 +1,41 @@
 import React, { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { Shield, Lock, Mail, Eye, EyeOff, ArrowLeft, KeyRound, Sparkles, CheckCircle2, AlertCircle } from 'lucide-react';
+import { Lock, Mail, Eye, EyeOff, ArrowLeft, ShieldCheck, AlertCircle, Sparkles, ArrowRight } from 'lucide-react';
 import { adminLogin } from '../../services/adminApi';
 
-const AdminLoginPage = () => {
+export default function AdminLoginPage() {
   const navigate = useNavigate();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState(null);
-  const [successMsg, setSuccessMsg] = useState(null);
+  const [error, setError] = useState('');
+  const [successMsg, setSuccessMsg] = useState('');
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    setError('');
+    setSuccessMsg('');
+
     if (!email || !password) {
-      setError('Please provide both administrative email and password.');
+      setError('Please enter both your email and password.');
       return;
     }
 
     setLoading(true);
-    setError(null);
-    setSuccessMsg(null);
-
     try {
-      const res = await adminLogin(email.trim(), password);
-      if (res.success) {
-        setSuccessMsg('Authenticated. Initializing command center...');
+      const response = await adminLogin(email.trim(), password);
+      if (response.success) {
+        setSuccessMsg('Authentication verified. Opening notebook console...');
         setTimeout(() => {
           navigate('/admin');
-        }, 600);
+        }, 500);
       } else {
-        setError(res.message || 'Authentication failed. Please verify credentials.');
+        setError(response.message || 'Authentication failed.');
       }
     } catch (err) {
-      setError(
-        err.response?.data?.message ||
-        'Unable to complete authentication. Verify server status and credentials.'
-      );
+      setError(err?.response?.data?.message || 'Invalid email or password. Please verify your credentials.');
     } finally {
       setLoading(false);
     }
@@ -46,173 +43,299 @@ const AdminLoginPage = () => {
 
   const handleDemoFill = () => {
     setEmail('admin@abdullarauf.dev');
-    setError(null);
+    setError('');
   };
 
   return (
-    <div className="min-h-screen bg-[#060608] text-white flex flex-col justify-between p-6 sm:p-10 font-sans selection:bg-[#D4FF00] selection:text-black">
-      {/* Top Bar */}
-      <div className="flex items-center justify-between max-w-6xl w-full mx-auto">
-        <Link
-          to="/"
-          className="inline-flex items-center gap-2 text-xs uppercase tracking-widest text-neutral-400 hover:text-white transition-colors duration-200"
-        >
-          <ArrowLeft className="w-4 h-4" /> Back to Portfolio
-        </Link>
-        <div className="flex items-center gap-2">
-          <span className="w-2 h-2 rounded-full bg-[#D4FF00] animate-pulse" />
-          <span className="text-[10px] font-mono tracking-widest uppercase text-neutral-400">
-            SECURE ACCESS PORTAL
-          </span>
-        </div>
-      </div>
-
-      {/* Main Container */}
-      <div className="max-w-md w-full mx-auto my-12">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5 }}
-          className="bg-neutral-900/60 border border-neutral-800 rounded-2xl p-8 sm:p-10 backdrop-blur-xl shadow-2xl relative overflow-hidden"
-        >
-          {/* Subtle accent glow */}
-          <div className="absolute -top-24 -right-24 w-48 h-48 bg-[#D4FF00]/10 rounded-full blur-3xl pointer-events-none" />
-
-          {/* Logo & Header */}
-          <div className="flex items-center gap-3 mb-6">
-            <div className="w-10 h-10 rounded-xl bg-white text-black flex items-center justify-center font-mono font-black text-sm">
-              AR
-            </div>
-            <div>
-              <h1 className="text-lg font-bold tracking-tight text-white flex items-center gap-2">
-                Abdulla Rauf
-                <span className="text-[10px] uppercase font-mono px-2 py-0.5 rounded bg-neutral-800 text-[#D4FF00] border border-neutral-700">
-                  ADMIN
+    <div className="min-h-screen bg-[#F3EFE6] text-[#1D1D1B] flex flex-col justify-between">
+      <div className="w-full flex-1 flex flex-col bg-[#F3EFE6]">
+        {/* 5-Cell Swiss Header matching Public Notebook */}
+        <header className="grid grid-cols-2 md:grid-cols-12 border-b border-[#1D1D1B]/20 bg-[#F3EFE6]">
+          <div className="md:col-span-3 px-4 sm:px-6 py-4 border-r border-[#1D1D1B]/20 flex items-center justify-between">
+            <Link to="/" className="flex items-center gap-2.5 group">
+              <div className="w-7 h-7 bg-[#1D1D1B] text-[#F3EFE6] flex items-center justify-center font-mono text-xs font-bold">
+                AR
+              </div>
+              <div className="flex items-baseline gap-0.5">
+                <span className="font-display font-bold text-lg tracking-tight text-[#1D1D1B] group-hover:text-[#EE4B22] transition-colors">
+                  abdulla
                 </span>
+                <span className="font-mono text-[10px] font-medium text-[#6E6A61]">.ADMIN</span>
+              </div>
+            </Link>
+          </div>
+
+          <div className="hidden md:flex md:col-span-3 px-5 py-4 border-r border-[#1D1D1B]/20 flex-col justify-center">
+            <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#1D1D1B]">
+              PUBLIC NOTEBOOK CMS
+            </span>
+            <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#6E6A61]">
+              RESTRICTED ACCESS LEDGER
+            </span>
+          </div>
+
+          <div className="hidden md:flex md:col-span-2 px-5 py-4 border-r border-[#1D1D1B]/20 flex-col justify-center">
+            <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#1D1D1B]">
+              JWT + MONGODB
+            </span>
+            <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#6E6A61]">
+              GEMINI 2.5 LINKED
+            </span>
+          </div>
+
+          <div className="hidden md:flex md:col-span-2 px-5 py-4 border-r border-[#1D1D1B]/20 items-center justify-between">
+            <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#6E6A61]">
+              GATEWAY
+            </span>
+            <span className="inline-flex items-center gap-1.5 font-mono text-[10px] font-bold uppercase text-[#2E9E5B]">
+              <span className="w-1.5 h-1.5 rounded-full bg-[#2E9E5B]" />
+              ONLINE
+            </span>
+          </div>
+
+          <div className="md:col-span-2 px-4 sm:px-6 py-4 flex items-center justify-end">
+            <Link
+              to="/"
+              className="inline-flex items-center gap-2 rounded-full border border-[#1D1D1B] bg-white px-4 py-1.5 font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-[#1D1D1B] hover:bg-[#1D1D1B] hover:text-[#F3EFE6] transition-colors"
+            >
+              <ArrowLeft className="w-3.5 h-3.5" />
+              Portfolio
+            </Link>
+          </div>
+        </header>
+
+        {/* Main Split Content */}
+        <main className="flex-1 grid grid-cols-1 lg:grid-cols-12">
+          {/* Left Editorial Notebook Intro + Retro Tech Stickers */}
+          <div className="lg:col-span-6 border-b lg:border-b-0 lg:border-r border-[#1D1D1B]/20 p-6 sm:p-10 lg:p-14 flex flex-col justify-between bg-[#F3EFE6]">
+            <div>
+              <div className="flex flex-wrap items-center gap-3 mb-7">
+                <span className="inline-block bg-[#F6B81D] text-[#1D1D1B] font-mono text-[11px] font-bold uppercase tracking-[0.14em] px-3 py-1">
+                  CMS WORKSPACE
+                </span>
+                <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#6E6A61]">
+                  // AUTHENTICATED OPERATOR ENTRY
+                </span>
+              </div>
+
+              <h1 className="font-display font-bold text-4xl sm:text-5xl text-[#1D1D1B] tracking-[-0.03em] leading-[0.98] uppercase">
+                NOTEBOOK <br />
+                <span className="font-serif italic font-semibold lowercase tracking-[-0.02em] text-[#1D1D1B]">
+                  publishing
+                </span>{' '}
+                CONSOLE.
               </h1>
-              <p className="text-xs text-neutral-400">Portfolio Management Command Center</p>
-            </div>
-          </div>
 
-          <div className="mb-6">
-            <h2 className="text-2xl font-black uppercase tracking-tight text-white">
-              System Login
-            </h2>
-            <p className="text-xs text-neutral-400 mt-1">
-              Sign in with administrative privileges to manage blogs, review tech updates, and execute Gemini AI tools.
-            </p>
-          </div>
-
-          {/* Error / Success Notifications */}
-          {error && (
-            <motion.div
-              initial={{ opacity: 0, height: 0 }}
-              animate={{ opacity: 1, height: 'auto' }}
-              className="mb-6 p-3.5 rounded-lg bg-red-950/40 border border-red-800/60 text-red-300 text-xs flex items-start gap-2.5"
-            >
-              <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-red-400" />
-              <span>{error}</span>
-            </motion.div>
-          )}
-
-          {successMsg && (
-            <motion.div
-              initial={{ opacity: 0, height: 0 }}
-              animate={{ opacity: 1, height: 'auto' }}
-              className="mb-6 p-3.5 rounded-lg bg-[#D4FF00]/10 border border-[#D4FF00]/40 text-[#D4FF00] text-xs flex items-start gap-2.5"
-            >
-              <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5" />
-              <span>{successMsg}</span>
-            </motion.div>
-          )}
-
-          <form onSubmit={handleSubmit} className="space-y-4">
-            <div>
-              <label className="block text-[11px] font-mono uppercase tracking-widest text-neutral-300 mb-1.5">
-                Admin Email
-              </label>
-              <div className="relative">
-                <Mail className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-neutral-500" />
-                <input
-                  type="email"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder="admin@abdullarauf.dev"
-                  className="w-full bg-neutral-950 border border-neutral-800 rounded-lg pl-10 pr-4 py-2.5 text-sm text-white placeholder-neutral-600 focus:outline-none focus:border-[#D4FF00] focus:ring-1 focus:ring-[#D4FF00] transition-colors"
-                  required
-                />
+              <div className="mt-7 font-serif italic text-base sm:text-lg text-[#1D1D1B] leading-relaxed space-y-1">
+                <p>+ drafting technical field notes</p>
+                <p>+ curating Flutter, AI &amp; IoT updates</p>
+                <p>+ generating briefs with Gemini Studio</p>
               </div>
             </div>
 
-            <div>
-              <label className="block text-[11px] font-mono uppercase tracking-widest text-neutral-300 mb-1.5">
-                Password
-              </label>
-              <div className="relative">
-                <Lock className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-neutral-500" />
-                <input
-                  type={showPassword ? 'text' : 'password'}
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  placeholder="••••••••••••••••"
-                  className="w-full bg-neutral-950 border border-neutral-800 rounded-lg pl-10 pr-10 py-2.5 text-sm text-white placeholder-neutral-600 focus:outline-none focus:border-[#D4FF00] focus:ring-1 focus:ring-[#D4FF00] transition-colors"
-                  required
-                />
-                <button
-                  type="button"
-                  onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-neutral-500 hover:text-neutral-300 transition-colors p-1"
+            {/* Retro Sticker Board + Dashed Stamp */}
+            <div className="mt-10 pt-8 border-t border-[#1D1D1B]/15">
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-6">
+                <motion.div
+                  whileHover={{ y: -4, rotate: -2 }}
+                  transition={{ type: 'spring', stiffness: 320, damping: 18 }}
+                  className="bg-[#F27BA5] border border-[#1D1D1B]/20 p-3 flex flex-col justify-between min-h-[96px] cursor-default"
                 >
-                  {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-                </button>
+                  <span className="font-display font-bold text-2xl leading-none text-[#1D1D1B]">B</span>
+                  <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-[#1D1D1B]">
+                    BLOG LEDGER
+                  </span>
+                </motion.div>
+                <motion.div
+                  whileHover={{ y: -4, rotate: 2 }}
+                  transition={{ type: 'spring', stiffness: 320, damping: 18 }}
+                  className="bg-[#F6B81D] border border-[#1D1D1B]/20 p-3 flex flex-col justify-between min-h-[96px] cursor-default"
+                >
+                  <span className="font-display font-bold text-2xl leading-none text-[#1D1D1B]">R</span>
+                  <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-[#1D1D1B]">
+                    TECH RADAR
+                  </span>
+                </motion.div>
+                <motion.div
+                  whileHover={{ y: -4, rotate: -2 }}
+                  transition={{ type: 'spring', stiffness: 320, damping: 18 }}
+                  className="bg-[#EE4B22] border border-[#1D1D1B]/20 p-3 flex flex-col justify-between min-h-[96px] cursor-default"
+                >
+                  <span className="font-display font-bold text-2xl leading-none text-[#1D1D1B]">G</span>
+                  <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-[#1D1D1B]">
+                    GEMINI STUDIO
+                  </span>
+                </motion.div>
+                <motion.div
+                  whileHover={{ y: -4, rotate: 2 }}
+                  transition={{ type: 'spring', stiffness: 320, damping: 18 }}
+                  className="bg-[#1885D8] border border-[#1D1D1B]/20 p-3 flex flex-col justify-between min-h-[96px] cursor-default"
+                >
+                  <span className="font-display font-bold text-2xl leading-none text-white">S</span>
+                  <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-white">
+                    LIVE SYNC
+                  </span>
+                </motion.div>
+              </div>
+
+              <div className="flex flex-wrap items-center justify-between gap-4">
+                <div className="inline-flex items-center gap-3 px-4 py-2.5 bg-[#EAE3D5] border border-[#1D1D1B]/25">
+                  {/* Small Retro Microchip Sticker */}
+                  <svg viewBox="0 0 36 36" className="w-8 h-8 shrink-0">
+                    <rect x="7" y="7" width="22" height="22" fill="#1D1D1B" />
+                    <rect x="12" y="12" width="12" height="12" fill="#F6B81D" />
+                    <line x1="2" y1="12" x2="7" y2="12" stroke="#1D1D1B" strokeWidth="2" />
+                    <line x1="2" y1="18" x2="7" y2="18" stroke="#1D1D1B" strokeWidth="2" />
+                    <line x1="2" y1="24" x2="7" y2="24" stroke="#1D1D1B" strokeWidth="2" />
+                    <line x1="29" y1="12" x2="34" y2="12" stroke="#1D1D1B" strokeWidth="2" />
+                    <line x1="29" y1="18" x2="34" y2="18" stroke="#1D1D1B" strokeWidth="2" />
+                    <line x1="29" y1="24" x2="34" y2="24" stroke="#1D1D1B" strokeWidth="2" />
+                  </svg>
+                  <p className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#1D1D1B] leading-relaxed">
+                    FLUTTER • MQTT • GEMINI AI • NODE.JS
+                    <br />
+                    <span className="text-[#6E6A61]">SECURE TOKEN SESSION GATEWAY</span>
+                  </p>
+                </div>
               </div>
             </div>
+          </div>
 
-            <button
-              type="submit"
-              disabled={loading}
-              className="w-full mt-2 py-3 px-4 rounded-lg bg-white text-black hover:bg-[#D4FF00] active:scale-[0.99] font-bold text-xs uppercase tracking-widest transition-all duration-200 flex items-center justify-center gap-2 shadow-lg disabled:opacity-50"
-            >
-              {loading ? (
-                <>
-                  <div className="w-4 h-4 border-2 border-black border-t-transparent rounded-full animate-spin" />
-                  Verifying JWT & bcrypt...
-                </>
-              ) : (
-                <>
-                  <Shield className="w-4 h-4" /> Authenticate & Enter
-                </>
+          {/* Right Sign-In Sheet */}
+          <div className="lg:col-span-6 p-6 sm:p-10 lg:p-14 flex items-center justify-center bg-[#EAE3D5]/55">
+            <div className="w-full max-w-md bg-white border border-[#1D1D1B]/25 p-6 sm:p-8 relative">
+              {/* Tape Strip Accent */}
+              <div className="w-20 h-3.5 bg-[#2E9E5B]/60 border border-[#1D1D1B]/20 mx-auto -mt-8 mb-6" />
+
+              <div className="flex items-center justify-between gap-3 pb-5 mb-6 border-b border-[#1D1D1B]/15">
+                <div>
+                  <span className="inline-block bg-[#F27BA5] text-[#1D1D1B] font-mono text-[10px] font-bold uppercase tracking-[0.14em] px-2.5 py-0.5 mb-2">
+                    OPERATOR SIGN IN
+                  </span>
+                  <h2 className="font-display font-bold text-2xl text-[#1D1D1B] tracking-tight">
+                    Admin Console
+                  </h2>
+                </div>
+                <div className="w-11 h-11 bg-[#F3EFE6] border border-[#1D1D1B]/25 flex items-center justify-center shrink-0">
+                  <ShieldCheck className="w-5 h-5 text-[#1D1D1B]" />
+                </div>
+              </div>
+
+              {error && (
+                <div className="mb-5 p-3.5 bg-[#EE4B22]/10 border border-[#EE4B22] flex items-start gap-2.5 text-xs font-mono text-[#1D1D1B]">
+                  <AlertCircle className="w-4 h-4 text-[#EE4B22] shrink-0 mt-0.5" />
+                  <span>{error}</span>
+                </div>
               )}
-            </button>
-          </form>
 
-          {/* Quick Credential Fill Button */}
-          <div className="mt-6 pt-5 border-t border-neutral-800/80">
-            <button
-              type="button"
-              onClick={handleDemoFill}
-              className="w-full py-2 px-3 rounded-lg bg-neutral-800/60 hover:bg-neutral-800 text-neutral-300 hover:text-[#D4FF00] border border-neutral-700/60 text-[11px] font-mono flex items-center justify-center gap-2 transition-colors"
-            >
-              <KeyRound className="w-3.5 h-3.5 text-[#D4FF00]" />
-              Prefill Admin Email
-            </button>
+              {successMsg && (
+                <div className="mb-5 p-3.5 bg-[#2E9E5B]/15 border border-[#2E9E5B] flex items-start gap-2.5 text-xs font-mono text-[#1D1D1B]">
+                  <Sparkles className="w-4 h-4 text-[#2E9E5B] shrink-0 mt-0.5" />
+                  <span>{successMsg}</span>
+                </div>
+              )}
+
+              <form onSubmit={handleSubmit} className="space-y-5">
+                <div>
+                  <div className="flex items-center justify-between mb-1.5">
+                    <label
+                      htmlFor="admin-email"
+                      className="font-mono text-[10px] font-bold uppercase tracking-[0.14em] text-[#1D1D1B]"
+                    >
+                      Admin Email
+                    </label>
+                    <button
+                      type="button"
+                      onClick={handleDemoFill}
+                      className="font-mono text-[10px] uppercase tracking-wider text-[#1885D8] hover:text-[#EE4B22] underline underline-offset-2"
+                    >
+                      Fill admin email
+                    </button>
+                  </div>
+                  <div className="relative">
+                    <Mail className="w-4 h-4 text-[#6E6A61] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                    <input
+                      id="admin-email"
+                      type="email"
+                      autoComplete="email"
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      placeholder="admin@abdullarauf.dev"
+                      className="w-full pl-10 pr-4 py-3 bg-[#F3EFE6]/60 border border-[#1D1D1B]/30 text-sm text-[#1D1D1B] placeholder:text-[#6E6A61] focus:outline-none focus:border-[#1D1D1B] focus:bg-white font-mono transition-colors"
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="admin-password"
+                    className="block font-mono text-[10px] font-bold uppercase tracking-[0.14em] text-[#1D1D1B] mb-1.5"
+                  >
+                    Password
+                  </label>
+                  <div className="relative">
+                    <Lock className="w-4 h-4 text-[#6E6A61] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                    <input
+                      id="admin-password"
+                      type={showPassword ? 'text' : 'password'}
+                      autoComplete="current-password"
+                      value={password}
+                      onChange={(e) => setPassword(e.target.value)}
+                      placeholder="Enter admin password"
+                      className="w-full pl-10 pr-11 py-3 bg-[#F3EFE6]/60 border border-[#1D1D1B]/30 text-sm text-[#1D1D1B] placeholder:text-[#6E6A61] focus:outline-none focus:border-[#1D1D1B] focus:bg-white font-mono transition-colors"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowPassword(!showPassword)}
+                      aria-label={showPassword ? 'Hide password' : 'Show password'}
+                      className="absolute right-3 top-1/2 -translate-y-1/2 text-[#6E6A61] hover:text-[#1D1D1B] p-1"
+                    >
+                      {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                    </button>
+                  </div>
+                </div>
+
+                <button
+                  type="submit"
+                  disabled={loading}
+                  className="w-full py-3.5 px-5 bg-[#1D1D1B] hover:bg-[#EE4B22] disabled:opacity-60 text-[#F3EFE6] font-mono text-xs font-bold uppercase tracking-[0.14em] flex items-center justify-center gap-2 transition-colors cursor-pointer"
+                >
+                  {loading ? (
+                    <>
+                      <span className="w-4 h-4 border-2 border-[#F3EFE6] border-t-transparent rounded-full animate-spin" />
+                      Verifying...
+                    </>
+                  ) : (
+                    <>
+                      Enter Notebook Console
+                      <ArrowRight className="w-4 h-4" />
+                    </>
+                  )}
+                </button>
+              </form>
+
+              <div className="mt-6 pt-5 border-t border-[#1D1D1B]/15 flex items-center justify-between gap-3">
+                <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#6E6A61]">
+                  PROTECTED BY JWT AUTH
+                </span>
+                <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#1D1D1B] bg-[#DDD6C7] px-2 py-0.5">
+                  V4.0 ADMIN
+                </span>
+              </div>
+            </div>
           </div>
+        </main>
 
-          <div className="mt-4 text-center">
-            <p className="text-[10px] text-neutral-500 font-mono">
-              Protected by JWT authentication & bcrypt password hashing
-            </p>
-          </div>
-        </motion.div>
-      </div>
-
-      {/* Footer */}
-      <div className="max-w-6xl w-full mx-auto flex flex-col sm:flex-row items-center justify-between text-neutral-500 text-xs gap-2">
-        <p>© 2026 Abdulla Rauf. All administrative access logged.</p>
-        <p className="font-mono text-[11px]">Server: Node.js / Express / MongoDB Atlas</p>
+        {/* Bottom Hairline Strip */}
+        <footer className="border-t border-[#1D1D1B]/20 px-6 py-3 bg-[#EAE3D5] flex flex-wrap items-center justify-between gap-2">
+          <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#6E6A61]">
+            COLLECTING, CONNECTING, BUILDING — ABDULLA.DEV
+          </span>
+          <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#6E6A61]">
+            PUBLIC NOTEBOOK ENGINE
+          </span>
+        </footer>
       </div>
     </div>
   );
-};
-
-export default AdminLoginPage;
+}

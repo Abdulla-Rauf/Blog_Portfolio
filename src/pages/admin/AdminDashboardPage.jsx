@@ -20,16 +20,12 @@ import {
   EyeOff,
   Database,
   ArrowUpRight,
-  TrendingUp,
-  Sliders,
-  Send,
   Wand2,
   Tag,
   Copy,
   Check,
   AlertCircle,
-  Layers,
-  ChevronRight,
+  X,
 } from 'lucide-react';
 import {
   getAdminStats,
@@ -69,9 +65,8 @@ const BLOG_CATEGORIES = [
 
 const AdminDashboardPage = () => {
   const navigate = useNavigate();
-  const [activeTab, setActiveTab] = useState('overview'); // 'overview' | 'blogs' | 'tech-updates' | 'gemini-studio'
+  const [activeTab, setActiveTab] = useState('overview');
 
-  // Data states
   const [stats, setStats] = useState(null);
   const [blogs, setBlogs] = useState([]);
   const [techUpdates, setTechUpdates] = useState([]);
@@ -80,12 +75,10 @@ const AdminDashboardPage = () => {
   const [loadingUpdates, setLoadingUpdates] = useState(true);
   const [notification, setNotification] = useState(null);
 
-  // Search & Filters
   const [blogSearch, setBlogSearch] = useState('');
   const [blogCategoryFilter, setBlogCategoryFilter] = useState('ALL');
   const [updateCategoryFilter, setUpdateCategoryFilter] = useState('ALL');
 
-  // Blog Modal State (Create or Edit)
   const [blogModalOpen, setBlogModalOpen] = useState(false);
   const [editingBlogId, setEditingBlogId] = useState(null);
   const [blogForm, setBlogForm] = useState({
@@ -101,7 +94,6 @@ const AdminDashboardPage = () => {
   });
   const [savingBlog, setSavingBlog] = useState(false);
 
-  // Tech Update Edit Modal
   const [updateModalOpen, setUpdateModalOpen] = useState(false);
   const [editingUpdate, setEditingUpdate] = useState(null);
   const [updateForm, setUpdateForm] = useState({
@@ -114,15 +106,13 @@ const AdminDashboardPage = () => {
   });
   const [savingUpdate, setSavingUpdate] = useState(false);
 
-  // Gemini AI Tools State inside Blog Modal or Gemini Studio
   const [aiGeneratingSummary, setAiGeneratingSummary] = useState(false);
   const [aiGeneratingTags, setAiGeneratingTags] = useState(false);
   const [aiGeneratingArticle, setAiGeneratingArticle] = useState(false);
   const [aiImprovingContent, setAiImprovingContent] = useState(false);
   const [aiPromptTopic, setAiPromptTopic] = useState('');
 
-  // Standalone Gemini Studio State
-  const [studioTool, setStudioTool] = useState('article'); // 'article' | 'summary' | 'tags' | 'improve'
+  const [studioTool, setStudioTool] = useState('article');
   const [studioInputText, setStudioInputText] = useState('');
   const [studioCategory, setStudioCategory] = useState('Flutter');
   const [studioInstruction, setStudioInstruction] = useState('');
@@ -130,16 +120,13 @@ const AdminDashboardPage = () => {
   const [studioLoading, setStudioLoading] = useState(false);
   const [copiedStudio, setCopiedStudio] = useState(false);
 
-  // Sync Tech updates
   const [syncingUpdates, setSyncingUpdates] = useState(false);
 
-  // Show toast notification
   const showNotify = (message, type = 'success') => {
     setNotification({ message, type });
     setTimeout(() => setNotification(null), 4000);
   };
 
-  // Fetch initial data
   const fetchStats = async () => {
     try {
       setLoadingStats(true);
@@ -187,7 +174,6 @@ const AdminDashboardPage = () => {
     navigate('/admin/login');
   };
 
-  // Blog Management handlers
   const handleOpenCreateBlog = () => {
     setEditingBlogId(null);
     setBlogForm({
@@ -197,7 +183,8 @@ const AdminDashboardPage = () => {
       content: '',
       category: 'Flutter',
       tags: '',
-      coverImage: 'https://images.unsplash.com/photo-1555066931-4365d14bab8c?auto=format&fit=crop&w=1200&q=80',
+      coverImage:
+        'https://images.unsplash.com/photo-1555066931-4365d14bab8c?auto=format&fit=crop&w=1200&q=80',
       publishedAt: new Date().toISOString().substring(0, 10),
       status: 'published',
     });
@@ -212,9 +199,11 @@ const AdminDashboardPage = () => {
       excerpt: post.excerpt || '',
       content: post.content || '',
       category: post.category || 'Flutter',
-      tags: Array.isArray(post.tags) ? post.tags.join(', ') : (post.tags || ''),
+      tags: Array.isArray(post.tags) ? post.tags.join(', ') : post.tags || '',
       coverImage: post.coverImage || '',
-      publishedAt: post.publishedAt ? new Date(post.publishedAt).toISOString().substring(0, 10) : new Date().toISOString().substring(0, 10),
+      publishedAt: post.publishedAt
+        ? new Date(post.publishedAt).toISOString().substring(0, 10)
+        : new Date().toISOString().substring(0, 10),
       status: post.status || 'published',
     });
     setBlogModalOpen(true);
@@ -241,7 +230,12 @@ const AdminDashboardPage = () => {
     try {
       const payload = {
         ...blogForm,
-        tags: blogForm.tags ? blogForm.tags.split(',').map((t) => t.trim()).filter(Boolean) : [],
+        tags: blogForm.tags
+          ? blogForm.tags
+              .split(',')
+              .map((t) => t.trim())
+              .filter(Boolean)
+          : [],
       };
 
       if (editingBlogId) {
@@ -268,7 +262,7 @@ const AdminDashboardPage = () => {
         showNotify('Article deleted.');
         fetchBlogs();
         fetchStats();
-      } catch (err) {
+      } catch {
         showNotify('Failed to delete blog post.', 'error');
       }
     }
@@ -280,12 +274,11 @@ const AdminDashboardPage = () => {
       showNotify(`Status updated to ${res.data?.status || 'updated'}.`);
       fetchBlogs();
       fetchStats();
-    } catch (err) {
+    } catch {
       showNotify('Failed to toggle publish status.', 'error');
     }
   };
 
-  // GEMINI AI TOOLS (Triggered in blog modal)
   const handleGeminiGenerateSummary = async () => {
     if (!blogForm.title && !blogForm.content) {
       showNotify('Please enter a Title or Content first.', 'error');
@@ -298,7 +291,7 @@ const AdminDashboardPage = () => {
         setBlogForm((prev) => ({ ...prev, excerpt: res.data.summary || res.data }));
         showNotify('Gemini generated an editorial excerpt.');
       }
-    } catch (err) {
+    } catch {
       showNotify('Gemini summary generation failed.', 'error');
     } finally {
       setAiGeneratingSummary(false);
@@ -314,7 +307,7 @@ const AdminDashboardPage = () => {
         setBlogForm((prev) => ({ ...prev, tags: generatedTags }));
         showNotify('Gemini generated optimized tags.');
       }
-    } catch (err) {
+    } catch {
       showNotify('Gemini tags generation failed.', 'error');
     } finally {
       setAiGeneratingTags(false);
@@ -343,7 +336,7 @@ const AdminDashboardPage = () => {
         showNotify('Gemini generated full draft article.');
         setAiPromptTopic('');
       }
-    } catch (err) {
+    } catch {
       showNotify('Gemini article generation failed.', 'error');
     } finally {
       setAiGeneratingArticle(false);
@@ -365,21 +358,22 @@ const AdminDashboardPage = () => {
         setBlogForm((prev) => ({ ...prev, content: res.data.improvedContent || res.data }));
         showNotify('Content refined and elevated by Gemini AI.');
       }
-    } catch (err) {
+    } catch {
       showNotify('Gemini improvement failed.', 'error');
     } finally {
       setAiImprovingContent(false);
     }
   };
 
-  // Tech Update Handlers
   const handleOpenEditUpdate = (item) => {
     setEditingUpdate(item);
     setUpdateForm({
       summary: item.summary || '',
-      keyTakeaways: Array.isArray(item.keyTakeaways) ? item.keyTakeaways.join('\n') : (item.keyTakeaways || ''),
+      keyTakeaways: Array.isArray(item.keyTakeaways)
+        ? item.keyTakeaways.join('\n')
+        : item.keyTakeaways || '',
       category: item.category || 'Flutter',
-      tags: Array.isArray(item.tags) ? item.tags.join(', ') : (item.tags || ''),
+      tags: Array.isArray(item.tags) ? item.tags.join(', ') : item.tags || '',
       approved: item.approved !== undefined ? item.approved : true,
       status: item.status || 'published',
     });
@@ -394,9 +388,15 @@ const AdminDashboardPage = () => {
     try {
       const payload = {
         summary: updateForm.summary,
-        keyTakeaways: updateForm.keyTakeaways.split('\n').map((k) => k.trim()).filter(Boolean),
+        keyTakeaways: updateForm.keyTakeaways
+          .split('\n')
+          .map((k) => k.trim())
+          .filter(Boolean),
         category: updateForm.category,
-        tags: updateForm.tags.split(',').map((t) => t.trim()).filter(Boolean),
+        tags: updateForm.tags
+          .split(',')
+          .map((t) => t.trim())
+          .filter(Boolean),
         approved: updateForm.approved,
         status: updateForm.status,
       };
@@ -406,7 +406,7 @@ const AdminDashboardPage = () => {
       setUpdateModalOpen(false);
       fetchTechUpdates();
       fetchStats();
-    } catch (err) {
+    } catch {
       showNotify('Failed to update tech update.', 'error');
     } finally {
       setSavingUpdate(false);
@@ -423,7 +423,7 @@ const AdminDashboardPage = () => {
       showNotify(`Update ${newApproved ? 'approved & published' : 'marked as unapproved'}.`);
       fetchTechUpdates();
       fetchStats();
-    } catch (err) {
+    } catch {
       showNotify('Failed to modify approval state.', 'error');
     }
   };
@@ -435,7 +435,7 @@ const AdminDashboardPage = () => {
         showNotify('Tech update removed.');
         fetchTechUpdates();
         fetchStats();
-      } catch (err) {
+      } catch {
         showNotify('Failed to delete tech update.', 'error');
       }
     }
@@ -450,14 +450,13 @@ const AdminDashboardPage = () => {
         fetchTechUpdates();
         fetchStats();
       }, 1500);
-    } catch (err) {
+    } catch {
       showNotify('Sync failed or offline.', 'error');
     } finally {
       setSyncingUpdates(false);
     }
   };
 
-  // Gemini Studio Workbench Trigger
   const handleExecuteStudioTool = async () => {
     if (!studioInputText && studioTool !== 'article') {
       showNotify('Please provide input content for the AI tool.', 'error');
@@ -468,13 +467,19 @@ const AdminDashboardPage = () => {
     try {
       let res;
       if (studioTool === 'article') {
-        res = await geminiToolGenerateArticle(studioInputText || 'Flutter 3.x Performance Optimization', studioCategory);
+        res = await geminiToolGenerateArticle(
+          studioInputText || 'Flutter 3.x Performance Optimization',
+          studioCategory
+        );
       } else if (studioTool === 'summary') {
         res = await geminiToolGenerateSummary('Tech Article', studioInputText);
       } else if (studioTool === 'tags') {
         res = await geminiToolGenerateTags('Tech Topic', studioInputText, studioCategory);
       } else if (studioTool === 'improve') {
-        res = await geminiToolImproveContent(studioInputText, studioInstruction || 'Enhance for senior engineering portfolio.');
+        res = await geminiToolImproveContent(
+          studioInputText,
+          studioInstruction || 'Enhance for senior engineering portfolio.'
+        );
       }
 
       if (res && res.success) {
@@ -483,977 +488,926 @@ const AdminDashboardPage = () => {
       } else {
         showNotify('Failed to generate response.', 'error');
       }
-    } catch (err) {
+    } catch {
       showNotify('Gemini API call failed.', 'error');
     } finally {
       setStudioLoading(false);
     }
   };
 
-  // Copy result
   const handleCopyStudioResult = () => {
     if (!studioResult) return;
-    const textToCopy = typeof studioResult === 'object' ? JSON.stringify(studioResult, null, 2) : String(studioResult);
+    const textToCopy =
+      typeof studioResult === 'object' ? JSON.stringify(studioResult, null, 2) : String(studioResult);
     navigator.clipboard.writeText(textToCopy);
     setCopiedStudio(true);
     setTimeout(() => setCopiedStudio(false), 2000);
   };
 
-  // Filtered lists
   const filteredBlogs = blogs.filter((b) => {
-    const matchesCategory = blogCategoryFilter === 'ALL' || b.category.toLowerCase() === blogCategoryFilter.toLowerCase();
+    const matchesCategory =
+      blogCategoryFilter === 'ALL' || b.category.toLowerCase() === blogCategoryFilter.toLowerCase();
     const s = blogSearch.toLowerCase();
-    const matchesSearch = !s || b.title?.toLowerCase().includes(s) || b.tags?.some((t) => t.toLowerCase().includes(s));
+    const matchesSearch =
+      !s || b.title?.toLowerCase().includes(s) || b.tags?.some((t) => t.toLowerCase().includes(s));
     return matchesCategory && matchesSearch;
   });
 
   const filteredUpdates = techUpdates.filter((u) => {
-    return updateCategoryFilter === 'ALL' || u.category?.toLowerCase() === updateCategoryFilter.toLowerCase();
+    return (
+      updateCategoryFilter === 'ALL' || u.category?.toLowerCase() === updateCategoryFilter.toLowerCase()
+    );
   });
 
+  const publishedCount = stats?.publishedPosts ?? blogs.filter((b) => b.status === 'published').length;
+  const draftCount = stats?.draftPosts ?? blogs.filter((b) => b.status === 'draft').length;
+
   return (
-    <div className="min-h-screen bg-[#060608] text-white font-sans selection:bg-[#D4FF00] selection:text-black">
+    <div className="min-h-screen bg-[#F3EFE6] text-[#1D1D1B] flex flex-col selection:bg-[#F6B81D] selection:text-[#1D1D1B]">
       {/* Toast Notification */}
       <AnimatePresence>
         {notification && (
           <motion.div
-            initial={{ opacity: 0, y: -20, x: '-50%' }}
+            initial={{ opacity: 0, y: -16, x: '-50%' }}
             animate={{ opacity: 1, y: 0, x: '-50%' }}
-            exit={{ opacity: 0, y: -20, x: '-50%' }}
-            className={`fixed top-6 left-1/2 -translate-x-1/2 z-50 px-5 py-3 rounded-xl shadow-2xl border text-xs font-mono uppercase tracking-wider flex items-center gap-2.5 backdrop-blur-md ${
+            exit={{ opacity: 0, y: -16, x: '-50%' }}
+            className={`fixed top-5 left-1/2 z-50 px-5 py-2.5 border border-[#1D1D1B] font-mono text-xs font-bold uppercase tracking-wider flex items-center gap-2 ${
               notification.type === 'error'
-                ? 'bg-red-950/90 border-red-700 text-red-200'
-                : 'bg-neutral-900/90 border-[#D4FF00]/50 text-[#D4FF00]'
+                ? 'bg-[#EE4B22] text-white'
+                : 'bg-[#F6B81D] text-[#1D1D1B]'
             }`}
           >
             {notification.type === 'error' ? (
-              <AlertCircle className="w-4 h-4 text-red-400" />
+              <AlertCircle className="w-4 h-4 shrink-0" />
             ) : (
-              <CheckCircle2 className="w-4 h-4 text-[#D4FF00]" />
+              <CheckCircle2 className="w-4 h-4 shrink-0" />
             )}
-            {notification.message}
+            <span>{notification.message}</span>
           </motion.div>
         )}
       </AnimatePresence>
 
-      {/* Top Navigation Bar */}
-      <header className="border-b border-neutral-800/80 bg-neutral-950/80 backdrop-blur-lg sticky top-0 z-40">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
-          <div className="flex items-center gap-4">
-            <div className="w-9 h-9 rounded-lg bg-white text-black flex items-center justify-center font-mono font-black text-sm">
+      {/* Full-Width Notebook Sheet */}
+      <div className="w-full flex-1 flex flex-col bg-[#F3EFE6]">
+        {/* 5-Cell Swiss Grid Header */}
+        <header className="sticky top-0 z-40 grid grid-cols-2 lg:grid-cols-12 border-b border-[#1D1D1B]/20 bg-[#F3EFE6]/95 backdrop-blur-sm">
+          {/* Cell 1: Brand */}
+          <div className="lg:col-span-3 px-4 sm:px-6 py-3.5 border-r border-[#1D1D1B]/20 flex items-center gap-3">
+            <div className="w-8 h-8 bg-[#1D1D1B] text-[#F3EFE6] flex items-center justify-center font-mono text-xs font-bold shrink-0">
               AR
             </div>
-            <div>
+            <div className="min-w-0">
               <div className="flex items-center gap-2">
-                <span className="text-sm font-bold tracking-tight text-white">
-                  Abdulla Rauf
+                <span className="font-display font-bold text-base sm:text-lg tracking-tight truncate">
+                  abdulla
                 </span>
-                <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-[#D4FF00]/10 text-[#D4FF00] border border-[#D4FF00]/30 uppercase">
-                  ADMIN CONSOLE
+                <span className="bg-[#F27BA5] text-[#1D1D1B] font-mono text-[9px] font-bold uppercase tracking-[0.12em] px-2 py-0.5">
+                  ADMIN
                 </span>
               </div>
-              <p className="text-[11px] text-neutral-400 font-mono hidden sm:block">
-                MERN Portfolio Management & Gemini AI Hub
+              <p className="font-mono text-[9px] uppercase tracking-[0.12em] text-[#6E6A61] hidden sm:block">
+                NOTEBOOK CMS CONSOLE
               </p>
             </div>
           </div>
 
-          <div className="flex items-center gap-3 sm:gap-4">
-            {/* Database status indicator */}
-            <div className="hidden md:flex items-center gap-2 px-3 py-1.5 rounded-full bg-neutral-900 border border-neutral-800 text-[11px] font-mono text-neutral-300">
-              <Database className="w-3.5 h-3.5 text-[#D4FF00]" />
-              <span>
-                Atlas: {stats?.dbConnected ? (
-                  <span className="text-[#D4FF00]">ONLINE</span>
-                ) : (
-                  <span className="text-amber-400">MEMORY SEED</span>
-                )}
+          {/* Cell 2: Mode */}
+          <div className="hidden lg:flex lg:col-span-3 px-5 py-3.5 border-r border-[#1D1D1B]/20 flex-col justify-center">
+            <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#1D1D1B]">
+              PUBLIC NOTEBOOK ENGINE
+            </span>
+            <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#6E6A61]">
+              BLOGS • RADAR • GEMINI STUDIO
+            </span>
+          </div>
+
+          {/* Cell 3: Database Link */}
+          <div className="hidden lg:flex lg:col-span-2 px-5 py-3.5 border-r border-[#1D1D1B]/20 items-center gap-2">
+            <Database className={`w-3.5 h-3.5 ${stats?.dbConnected ? 'text-[#2E9E5B]' : 'text-[#F6B81D]'}`} />
+            <div className="flex flex-col">
+              <span className="font-mono text-[10px] font-bold uppercase tracking-[0.12em] text-[#1D1D1B]">
+                {stats?.dbConnected ? 'ATLAS ONLINE' : 'MEMORY SEED'}
+              </span>
+              <span className="font-mono text-[9px] uppercase tracking-[0.12em] text-[#6E6A61]">
+                DATA STORE
               </span>
             </div>
+          </div>
 
+          {/* Cell 4: Quick New Entry */}
+          <div className="hidden lg:flex lg:col-span-2 px-4 py-3.5 border-r border-[#1D1D1B]/20 items-center justify-center">
+            <button
+              type="button"
+              onClick={handleOpenCreateBlog}
+              className="w-full py-1.5 px-3 bg-[#F6B81D] hover:bg-[#F27BA5] border border-[#1D1D1B]/30 font-mono text-[10px] font-bold uppercase tracking-[0.12em] text-[#1D1D1B] inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+            >
+              <Plus className="w-3.5 h-3.5" />
+              New Note
+            </button>
+          </div>
+
+          {/* Cell 5: Site + Logout */}
+          <div className="lg:col-span-2 px-4 sm:px-5 py-3.5 flex items-center justify-end gap-2">
             <Link
               to="/"
               target="_blank"
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-neutral-900 hover:bg-neutral-800 text-neutral-300 hover:text-white border border-neutral-800 text-xs font-mono transition-colors"
+              className="rounded-full border border-[#1D1D1B] bg-white hover:bg-[#1D1D1B] hover:text-[#F3EFE6] px-3 py-1.5 font-mono text-[10px] font-semibold uppercase tracking-[0.12em] inline-flex items-center gap-1 transition-colors"
             >
-              <span>View Site</span>
-              <ArrowUpRight className="w-3.5 h-3.5" />
+              <span>Site</span>
+              <ArrowUpRight className="w-3 h-3" />
             </Link>
-
             <button
+              type="button"
               onClick={handleLogout}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-red-950/40 hover:bg-red-900/60 text-red-300 border border-red-800/60 text-xs font-mono transition-colors"
-              title="Sign Out"
+              className="rounded-full border border-[#1D1D1B] bg-[#EE4B22] hover:bg-[#1D1D1B] text-white px-3 py-1.5 font-mono text-[10px] font-semibold uppercase tracking-[0.12em] inline-flex items-center gap-1 transition-colors cursor-pointer"
             >
-              <LogOut className="w-3.5 h-3.5" />
-              <span className="hidden sm:inline">Logout</span>
+              <LogOut className="w-3 h-3" />
+              <span className="hidden sm:inline">Exit</span>
             </button>
           </div>
-        </div>
-      </header>
+        </header>
 
-      {/* Main Container */}
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
-        {/* Navigation Tabs */}
-        <div className="flex items-center gap-2 border-b border-neutral-800 pb-4 overflow-x-auto no-scrollbar">
-          {[
-            { id: 'overview', label: 'Overview & Stats', icon: LayoutDashboard },
-            { id: 'blogs', label: 'Blog Management', icon: FileText, count: blogs.length },
-            { id: 'tech-updates', label: 'Tech Updates', icon: Radio, count: techUpdates.length },
-            { id: 'gemini-studio', label: 'Gemini AI Studio', icon: Sparkles, badge: 'PRO' },
-          ].map((tab) => {
-            const Icon = tab.icon;
-            const isActive = activeTab === tab.id;
-            return (
-              <button
-                key={tab.id}
-                onClick={() => setActiveTab(tab.id)}
-                className={`flex items-center gap-2 px-4 py-2.5 rounded-xl font-mono text-xs uppercase tracking-wider transition-all whitespace-nowrap ${
-                  isActive
-                    ? 'bg-white text-black font-bold shadow-lg shadow-white/5'
-                    : 'bg-neutral-900/60 text-neutral-400 hover:text-white hover:bg-neutral-800 border border-neutral-800/80'
-                }`}
-              >
-                <Icon className={`w-4 h-4 ${isActive ? 'text-black' : 'text-[#D4FF00]'}`} />
-                <span>{tab.label}</span>
-                {tab.count !== undefined && (
-                  <span
-                    className={`px-1.5 py-0.5 rounded-full text-[10px] ${
-                      isActive ? 'bg-black text-white' : 'bg-neutral-800 text-neutral-300'
-                    }`}
-                  >
-                    {tab.count}
-                  </span>
-                )}
-                {tab.badge && (
-                  <span className="px-1.5 py-0.5 rounded text-[9px] bg-[#D4FF00]/20 text-[#D4FF00] font-mono border border-[#D4FF00]/30">
-                    {tab.badge}
-                  </span>
-                )}
-              </button>
-            );
-          })}
-        </div>
-
-        {/* TAB 1: OVERVIEW & STATS */}
-        {activeTab === 'overview' && (
-          <motion.div
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.3 }}
-            className="space-y-8"
-          >
-            {/* 4 Stats Cards */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-              <div className="p-6 rounded-2xl bg-neutral-900/50 border border-neutral-800 relative overflow-hidden group hover:border-neutral-700 transition-colors">
-                <div className="flex items-center justify-between text-neutral-400 mb-2">
-                  <span className="text-xs uppercase font-mono tracking-widest">Total Blog Posts</span>
-                  <FileText className="w-5 h-5 text-neutral-500 group-hover:text-white transition-colors" />
-                </div>
-                <div className="text-3xl font-black tracking-tight text-white">
-                  {loadingStats ? '—' : stats?.totalBlogs ?? blogs.length}
-                </div>
-                <p className="text-[11px] text-neutral-400 mt-2 font-mono flex items-center gap-1">
-                  <span className="text-[#D4FF00]">●</span> Portfolio engineering articles
-                </p>
-              </div>
-
-              <div className="p-6 rounded-2xl bg-neutral-900/50 border border-neutral-800 relative overflow-hidden group hover:border-neutral-700 transition-colors">
-                <div className="flex items-center justify-between text-neutral-400 mb-2">
-                  <span className="text-xs uppercase font-mono tracking-widest">Tech Updates</span>
-                  <Radio className="w-5 h-5 text-neutral-500 group-hover:text-white transition-colors" />
-                </div>
-                <div className="text-3xl font-black tracking-tight text-white">
-                  {loadingStats ? '—' : stats?.totalTechUpdates ?? techUpdates.length}
-                </div>
-                <p className="text-[11px] text-neutral-400 mt-2 font-mono flex items-center gap-1">
-                  <span className="text-[#D4FF00]">●</span> Gemini AI summarized items
-                </p>
-              </div>
-
-              <div className="p-6 rounded-2xl bg-neutral-900/50 border border-neutral-800 relative overflow-hidden group hover:border-neutral-700 transition-colors">
-                <div className="flex items-center justify-between text-neutral-400 mb-2">
-                  <span className="text-xs uppercase font-mono tracking-widest">Published Posts</span>
-                  <CheckCircle2 className="w-5 h-5 text-[#D4FF00]" />
-                </div>
-                <div className="text-3xl font-black tracking-tight text-[#D4FF00]">
-                  {loadingStats ? '—' : stats?.publishedPosts ?? blogs.filter((b) => b.status === 'published').length}
-                </div>
-                <p className="text-[11px] text-neutral-400 mt-2 font-mono">
-                  Live on public developer portfolio
-                </p>
-              </div>
-
-              <div className="p-6 rounded-2xl bg-neutral-900/50 border border-neutral-800 relative overflow-hidden group hover:border-neutral-700 transition-colors">
-                <div className="flex items-center justify-between text-neutral-400 mb-2">
-                  <span className="text-xs uppercase font-mono tracking-widest">Draft Posts</span>
-                  <Clock className="w-5 h-5 text-amber-400" />
-                </div>
-                <div className="text-3xl font-black tracking-tight text-amber-400">
-                  {loadingStats ? '—' : stats?.draftPosts ?? blogs.filter((b) => b.status === 'draft').length}
-                </div>
-                <p className="text-[11px] text-neutral-400 mt-2 font-mono">
-                  Pending review or AI refinement
-                </p>
-              </div>
-            </div>
-
-            {/* Recent Activity & Quick Controls */}
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-              {/* Activity Feed */}
-              <div className="lg:col-span-2 p-6 rounded-2xl bg-neutral-900/40 border border-neutral-800">
-                <div className="flex items-center justify-between mb-6">
-                  <div>
-                    <h3 className="text-sm font-bold uppercase tracking-wider text-white">
-                      Recent Activity & Feed
-                    </h3>
-                    <p className="text-xs text-neutral-400">
-                      Logged events across blogs, tech radar, and incoming contact requests
-                    </p>
-                  </div>
-                  <button
-                    onClick={() => {
-                      fetchStats();
-                      fetchBlogs();
-                      fetchTechUpdates();
-                    }}
-                    className="p-2 rounded-lg bg-neutral-800 hover:bg-neutral-700 text-neutral-300 hover:text-white transition-colors"
-                    title="Refresh data"
-                  >
-                    <RefreshCw className="w-3.5 h-3.5" />
-                  </button>
-                </div>
-
-                <div className="space-y-3">
-                  {stats?.recentActivity && stats.recentActivity.length > 0 ? (
-                    stats.recentActivity.map((act, i) => (
-                      <div
-                        key={i}
-                        className="p-3.5 rounded-xl bg-neutral-950/60 border border-neutral-800/80 flex items-center justify-between gap-4"
-                      >
-                        <div className="flex items-center gap-3 min-w-0">
-                          <span
-                            className={`w-2 h-2 rounded-full shrink-0 ${
-                              act.type === 'blog'
-                                ? 'bg-blue-400'
-                                : act.type === 'tech-update'
-                                ? 'bg-[#D4FF00]'
-                                : 'bg-purple-400'
-                            }`}
-                          />
-                          <div className="min-w-0">
-                            <p className="text-xs font-medium text-white truncate">
-                              {act.title}
-                            </p>
-                            <p className="text-[10px] text-neutral-400 font-mono">
-                              {act.type.toUpperCase()} • {act.meta}
-                            </p>
-                          </div>
-                        </div>
-                        <span className="text-[10px] text-neutral-500 font-mono shrink-0">
-                          {act.date ? new Date(act.date).toLocaleDateString() : 'Recent'}
-                        </span>
-                      </div>
-                    ))
-                  ) : (
-                    <div className="text-center py-8 text-neutral-500 text-xs font-mono">
-                      No recent activity recorded yet.
-                    </div>
+        {/* Sub-Bar: Hairline Section Navigation Tabs */}
+        <nav className="border-b border-[#1D1D1B]/20 bg-[#EAE3D5] px-4 sm:px-6 flex items-center justify-between gap-4 overflow-x-auto scrollbar-none">
+          <div className="flex items-stretch">
+            {[
+              { id: 'overview', label: 'Overview', code: '01', icon: LayoutDashboard },
+              { id: 'blogs', label: 'Blogs Ledger', code: '02', icon: FileText, count: blogs.length },
+              { id: 'tech-updates', label: 'Tech Radar', code: '03', icon: Radio, count: techUpdates.length },
+              { id: 'gemini-studio', label: 'Gemini Studio', code: '04', icon: Sparkles, badge: 'AI' },
+            ].map((tab) => {
+              const Icon = tab.icon;
+              const isActive = activeTab === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => setActiveTab(tab.id)}
+                  className={`px-4 sm:px-5 py-3.5 border-r border-[#1D1D1B]/15 font-mono text-[11px] font-bold uppercase tracking-[0.12em] inline-flex items-center gap-2 whitespace-nowrap transition-colors cursor-pointer ${
+                    isActive
+                      ? 'bg-[#1D1D1B] text-[#F3EFE6]'
+                      : 'bg-transparent text-[#1D1D1B] hover:bg-[#DDD6C7]'
+                  }`}
+                >
+                  <span className="opacity-50 text-[10px]">{tab.code}</span>
+                  <Icon className="w-3.5 h-3.5" />
+                  <span>{tab.label}</span>
+                  {tab.count !== undefined && (
+                    <span
+                      className={`px-1.5 py-0.5 text-[10px] ${
+                        isActive ? 'bg-[#F6B81D] text-[#1D1D1B]' : 'bg-white border border-[#1D1D1B]/20 text-[#1D1D1B]'
+                      }`}
+                    >
+                      {tab.count}
+                    </span>
                   )}
+                  {tab.badge && (
+                    <span className="px-1.5 py-0.5 bg-[#EE4B22] text-white text-[9px]">
+                      {tab.badge}
+                    </span>
+                  )}
+                </button>
+              );
+            })}
+          </div>
+
+          <button
+            type="button"
+            onClick={() => {
+              fetchStats();
+              fetchBlogs();
+              fetchTechUpdates();
+              showNotify('Synced dashboard data.');
+            }}
+            className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 bg-white border border-[#1D1D1B]/25 hover:bg-[#1D1D1B] hover:text-[#F3EFE6] font-mono text-[10px] uppercase tracking-[0.12em] transition-colors cursor-pointer shrink-0"
+          >
+            <RefreshCw className="w-3 h-3" />
+            Refresh
+          </button>
+        </nav>
+
+        {/* Main Workspace Content */}
+        <main className="flex-1 p-5 sm:p-8 lg:p-10 space-y-8">
+          {/* TAB 1: OVERVIEW */}
+          {activeTab === 'overview' && (
+            <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="space-y-8">
+              {/* Overview Heading */}
+              <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[#1D1D1B]/20 pb-6">
+                <div>
+                  <span className="inline-block bg-[#F6B81D] text-[#1D1D1B] font-mono text-[10px] font-bold uppercase tracking-[0.14em] px-2.5 py-1 mb-3">
+                    DATABASE OVERVIEW
+                  </span>
+                  <h1 className="font-display font-bold text-3xl sm:text-4xl uppercase tracking-[-0.02em]">
+                    CREATIVE{' '}
+                    <span className="font-serif italic font-semibold lowercase">operations</span>{' '}
+                    INDEX
+                  </h1>
                 </div>
+                <p className="font-mono text-[11px] uppercase tracking-[0.12em] text-[#6E6A61]">
+                  LIVE METRICS ACROSS ARTICLES, RADAR &amp; DRAFTS
+                </p>
               </div>
 
-              {/* Quick Actions Panel */}
-              <div className="p-6 rounded-2xl bg-neutral-900/40 border border-neutral-800 flex flex-col justify-between">
-                <div>
-                  <h3 className="text-sm font-bold uppercase tracking-wider text-white mb-1">
-                    Command Shortcuts
-                  </h3>
-                  <p className="text-xs text-neutral-400 mb-6">
-                    Quick operations for portfolio maintenance
-                  </p>
-
-                  <div className="space-y-3">
-                    <button
-                      onClick={handleOpenCreateBlog}
-                      className="w-full py-3 px-4 rounded-xl bg-white text-black hover:bg-[#D4FF00] font-bold text-xs uppercase tracking-wider transition-all duration-200 flex items-center justify-center gap-2 shadow-lg"
-                    >
-                      <Plus className="w-4 h-4" /> Create New Article
-                    </button>
-
-                    <button
-                      onClick={handleSyncUpdatesWithAI}
-                      disabled={syncingUpdates}
-                      className="w-full py-3 px-4 rounded-xl bg-neutral-800 hover:bg-neutral-700 text-white font-mono text-xs uppercase tracking-wider transition-colors flex items-center justify-center gap-2 border border-neutral-700"
-                    >
-                      <RefreshCw className={`w-3.5 h-3.5 text-[#D4FF00] ${syncingUpdates ? 'animate-spin' : ''}`} />
-                      {syncingUpdates ? 'Syncing Feeds...' : 'Sync Tech Radar Feeds'}
-                    </button>
-
-                    <button
-                      onClick={() => setActiveTab('gemini-studio')}
-                      className="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-neutral-900 to-neutral-800 hover:from-neutral-800 hover:to-neutral-700 text-[#D4FF00] font-mono text-xs uppercase tracking-wider transition-colors flex items-center justify-center gap-2 border border-[#D4FF00]/30"
-                    >
-                      <Sparkles className="w-3.5 h-3.5" />
-                      Open Gemini AI Studio
-                    </button>
+              {/* 4-Color TAPER KPI Band */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 border border-[#1D1D1B]/20">
+                <div className="bg-[#F27BA5] p-6 border-b sm:border-b-0 sm:border-r border-[#1D1D1B]/20 flex flex-col justify-between min-h-[168px]">
+                  <div className="flex items-start justify-between">
+                    <span className="font-display font-bold text-3xl leading-none text-[#1D1D1B]">A</span>
+                    <FileText className="w-4 h-4 text-[#1D1D1B]" />
+                  </div>
+                  <div>
+                    <div className="font-display font-bold text-4xl text-[#1D1D1B]">
+                      {loadingStats ? '—' : stats?.totalBlogs ?? blogs.length}
+                    </div>
+                    <div className="font-mono text-[10px] font-bold uppercase tracking-[0.14em] text-[#1D1D1B] mt-1">
+                      TOTAL ARTICLES IN LEDGER
+                    </div>
                   </div>
                 </div>
 
-                <div className="mt-8 pt-4 border-t border-neutral-800/80 text-[11px] text-neutral-500 font-mono">
-                  Authentication: JWT 7-Day Session • bcrypt Password Encryption
+                <div className="bg-[#F6B81D] p-6 border-b lg:border-b-0 lg:border-r border-[#1D1D1B]/20 flex flex-col justify-between min-h-[168px]">
+                  <div className="flex items-start justify-between">
+                    <span className="font-display font-bold text-3xl leading-none text-[#1D1D1B]">P</span>
+                    <CheckCircle2 className="w-4 h-4 text-[#1D1D1B]" />
+                  </div>
+                  <div>
+                    <div className="font-display font-bold text-4xl text-[#1D1D1B]">
+                      {loadingStats ? '—' : publishedCount}
+                    </div>
+                    <div className="font-mono text-[10px] font-bold uppercase tracking-[0.14em] text-[#1D1D1B] mt-1">
+                      PUBLISHED ON PORTFOLIO
+                    </div>
+                  </div>
+                </div>
+
+                <div className="bg-[#EE4B22] p-6 border-b sm:border-b-0 sm:border-r border-[#1D1D1B]/20 flex flex-col justify-between min-h-[168px]">
+                  <div className="flex items-start justify-between">
+                    <span className="font-display font-bold text-3xl leading-none text-[#1D1D1B]">R</span>
+                    <Radio className="w-4 h-4 text-[#1D1D1B]" />
+                  </div>
+                  <div>
+                    <div className="font-display font-bold text-4xl text-[#1D1D1B]">
+                      {loadingStats ? '—' : stats?.totalTechUpdates ?? techUpdates.length}
+                    </div>
+                    <div className="font-mono text-[10px] font-bold uppercase tracking-[0.14em] text-[#1D1D1B] mt-1">
+                      TECH RADAR BRIEFINGS
+                    </div>
+                  </div>
+                </div>
+
+                <div className="bg-[#1885D8] p-6 text-white flex flex-col justify-between min-h-[168px]">
+                  <div className="flex items-start justify-between">
+                    <span className="font-display font-bold text-3xl leading-none">D</span>
+                    <Clock className="w-4 h-4 text-white" />
+                  </div>
+                  <div>
+                    <div className="font-display font-bold text-4xl">
+                      {loadingStats ? '—' : draftCount}
+                    </div>
+                    <div className="font-mono text-[10px] font-bold uppercase tracking-[0.14em] text-white/90 mt-1">
+                      UNFINISHED DRAFTS
+                    </div>
+                  </div>
                 </div>
               </div>
-            </div>
-          </motion.div>
-        )}
 
-        {/* TAB 2: BLOG MANAGEMENT */}
-        {activeTab === 'blogs' && (
-          <motion.div
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.3 }}
-            className="space-y-6"
-          >
-            {/* Blog Bar: Filter, Search, and Create CTA */}
-            <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-4">
-              <div className="flex flex-1 items-center gap-3">
-                <div className="relative flex-1 max-w-md">
-                  <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-neutral-500" />
+              {/* Split Activity Log + Taped Command Shortcuts */}
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                {/* Activity Ledger */}
+                <div className="lg:col-span-8 bg-white border border-[#1D1D1B]/20 p-6 flex flex-col justify-between">
+                  <div>
+                    <div className="flex items-center justify-between gap-4 pb-4 mb-5 border-b border-[#1D1D1B]/15">
+                      <div>
+                        <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#6E6A61]">
+                          LOGBOOK STREAM
+                        </span>
+                        <h2 className="font-display font-bold text-xl uppercase tracking-tight">
+                          Recent Activity
+                        </h2>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          fetchStats();
+                          fetchBlogs();
+                          fetchTechUpdates();
+                        }}
+                        className="w-9 h-9 rounded-full border border-[#1D1D1B]/30 hover:bg-[#1D1D1B] hover:text-[#F3EFE6] flex items-center justify-center transition-colors cursor-pointer"
+                        title="Refresh activity"
+                      >
+                        <RefreshCw className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+
+                    <div className="divide-y divide-[#1D1D1B]/15">
+                      {stats?.recentActivity && stats.recentActivity.length > 0 ? (
+                        stats.recentActivity.map((act, i) => (
+                          <div key={i} className="py-3.5 flex items-center justify-between gap-4">
+                            <div className="min-w-0">
+                              <p className="font-display font-semibold text-sm text-[#1D1D1B] truncate">
+                                {act.title}
+                              </p>
+                              <p className="font-mono text-[10px] uppercase tracking-[0.1em] text-[#6E6A61] mt-0.5">
+                                {act.type} &bull; {act.meta}
+                              </p>
+                            </div>
+                            <span className="font-mono text-[10px] font-bold uppercase text-[#EE4B22] shrink-0 bg-[#F3EFE6] px-2.5 py-1 border border-[#1D1D1B]/15">
+                              {act.date ? new Date(act.date).toLocaleDateString() : 'Recent'}
+                            </span>
+                          </div>
+                        ))
+                      ) : (
+                        <div className="py-10 text-center font-mono text-xs text-[#6E6A61]">
+                          No recent activity logged yet.
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                </div>
+
+                {/* Taped Putty Note Shortcuts */}
+                <div className="lg:col-span-4 notebook-tape bg-[#DDD6C7] border border-[#1D1D1B]/25 p-6 relative flex flex-col justify-between">
+                  <div>
+                    <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#6E6A61]">
+                      QUICK ACTIONS
+                    </span>
+                    <h2 className="font-display font-bold text-xl uppercase tracking-tight mb-5">
+                      Command Shortcuts
+                    </h2>
+
+                    <div className="space-y-2.5">
+                      <button
+                        type="button"
+                        onClick={handleOpenCreateBlog}
+                        className="w-full py-3 px-4 bg-[#1D1D1B] hover:bg-[#EE4B22] text-[#F3EFE6] font-mono text-[11px] font-bold uppercase tracking-[0.12em] flex items-center justify-between transition-colors cursor-pointer"
+                      >
+                        <span className="inline-flex items-center gap-2">
+                          <Plus className="w-4 h-4" /> Write New Article
+                        </span>
+                        <ArrowUpRight className="w-3.5 h-3.5" />
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={handleSyncUpdatesWithAI}
+                        disabled={syncingUpdates}
+                        className="w-full py-3 px-4 bg-white hover:bg-[#F6B81D] border border-[#1D1D1B]/30 text-[#1D1D1B] font-mono text-[11px] font-bold uppercase tracking-[0.12em] flex items-center justify-between transition-colors cursor-pointer"
+                      >
+                        <span className="inline-flex items-center gap-2">
+                          <RefreshCw className={`w-4 h-4 ${syncingUpdates ? 'animate-spin' : ''}`} />
+                          {syncingUpdates ? 'Syncing Radar...' : 'Sync Tech Radar AI'}
+                        </span>
+                        <ArrowUpRight className="w-3.5 h-3.5" />
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => setActiveTab('gemini-studio')}
+                        className="w-full py-3 px-4 bg-white hover:bg-[#F27BA5] border border-[#1D1D1B]/30 text-[#1D1D1B] font-mono text-[11px] font-bold uppercase tracking-[0.12em] flex items-center justify-between transition-colors cursor-pointer"
+                      >
+                        <span className="inline-flex items-center gap-2">
+                          <Sparkles className="w-4 h-4" /> Open Gemini Studio
+                        </span>
+                        <ArrowUpRight className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                  </div>
+
+                  <p className="mt-6 pt-4 border-t border-[#1D1D1B]/15 font-serif italic text-xs text-[#1D1D1B]">
+                    &ldquo;Ideas are cheap. Shipping clean notes is everything.&rdquo;
+                  </p>
+                </div>
+              </div>
+            </motion.div>
+          )}
+
+          {/* TAB 2: BLOGS LEDGER */}
+          {activeTab === 'blogs' && (
+            <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="space-y-6">
+              <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[#1D1D1B]/20 pb-6">
+                <div>
+                  <span className="inline-block bg-[#F27BA5] text-[#1D1D1B] font-mono text-[10px] font-bold uppercase tracking-[0.14em] px-2.5 py-1 mb-2">
+                    PUBLICATIONS
+                  </span>
+                  <h1 className="font-display font-bold text-3xl uppercase tracking-tight">
+                    Articles &amp;{' '}
+                    <span className="font-serif italic font-semibold lowercase">field notes</span>
+                  </h1>
+                </div>
+                <button
+                  type="button"
+                  onClick={handleOpenCreateBlog}
+                  className="py-2.5 px-5 bg-[#1D1D1B] hover:bg-[#EE4B22] text-[#F3EFE6] font-mono text-xs font-bold uppercase tracking-[0.12em] inline-flex items-center gap-2 transition-colors cursor-pointer"
+                >
+                  <Plus className="w-4 h-4" /> Create Article
+                </button>
+              </div>
+
+              {/* Filter & Search Bar */}
+              <div className="grid grid-cols-1 md:grid-cols-12 gap-3 bg-[#EAE3D5] border border-[#1D1D1B]/20 p-4">
+                <div className="md:col-span-7 relative">
+                  <Search className="w-4 h-4 text-[#6E6A61] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                   <input
                     type="text"
                     value={blogSearch}
                     onChange={(e) => setBlogSearch(e.target.value)}
-                    placeholder="Search articles by title or tag..."
-                    className="w-full bg-neutral-900 border border-neutral-800 rounded-xl pl-10 pr-4 py-2 text-xs text-white placeholder-neutral-500 focus:outline-none focus:border-[#D4FF00] transition-colors"
+                    placeholder="Search title or tags..."
+                    className="w-full pl-10 pr-4 py-2.5 bg-white border border-[#1D1D1B]/25 font-mono text-xs focus:outline-none focus:border-[#1D1D1B]"
                   />
                 </div>
-
-                <select
-                  value={blogCategoryFilter}
-                  onChange={(e) => setBlogCategoryFilter(e.target.value)}
-                  className="bg-neutral-900 border border-neutral-800 rounded-xl px-3 py-2 text-xs text-neutral-300 focus:outline-none focus:border-[#D4FF00] font-mono"
-                >
-                  <option value="ALL">All Categories</option>
-                  {BLOG_CATEGORIES.map((c) => (
-                    <option key={c} value={c}>
-                      {c}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              <button
-                onClick={handleOpenCreateBlog}
-                className="py-2.5 px-5 rounded-xl bg-white text-black hover:bg-[#D4FF00] font-bold text-xs uppercase tracking-wider transition-all duration-200 flex items-center justify-center gap-2 shadow-lg shrink-0"
-              >
-                <Plus className="w-4 h-4" /> Create Article
-              </button>
-            </div>
-
-            {/* Blogs Table / List */}
-            <div className="bg-neutral-900/40 border border-neutral-800 rounded-2xl overflow-hidden">
-              <div className="overflow-x-auto">
-                <table className="w-full text-left text-xs">
-                  <thead className="bg-neutral-950/80 border-b border-neutral-800 text-[11px] font-mono uppercase tracking-widest text-neutral-400">
-                    <tr>
-                      <th className="py-3.5 px-6">Article</th>
-                      <th className="py-3.5 px-4">Category</th>
-                      <th className="py-3.5 px-4">Status</th>
-                      <th className="py-3.5 px-4">Date</th>
-                      <th className="py-3.5 px-6 text-right">Actions</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-neutral-800/60">
-                    {loadingBlogs ? (
-                      <tr>
-                        <td colSpan={5} className="py-12 text-center text-neutral-500 font-mono">
-                          Loading blog repository...
-                        </td>
-                      </tr>
-                    ) : filteredBlogs.length === 0 ? (
-                      <tr>
-                        <td colSpan={5} className="py-12 text-center text-neutral-500 font-mono">
-                          No articles found matching filters.
-                        </td>
-                      </tr>
-                    ) : (
-                      filteredBlogs.map((post) => {
-                        const isPub = post.status === 'published';
-                        const postId = post._id || post.id;
-                        return (
-                          <tr key={postId} className="hover:bg-neutral-800/30 transition-colors">
-                            <td className="py-4 px-6">
-                              <div className="flex items-center gap-3">
-                                {post.coverImage && (
-                                  <img
-                                    src={post.coverImage}
-                                    alt={post.title}
-                                    onError={(e) => {
-                                      e.currentTarget.style.display = 'none';
-                                    }}
-                                    className="w-12 h-12 rounded-lg object-cover bg-neutral-800 shrink-0 border border-neutral-800"
-                                  />
-                                )}
-                                <div className="min-w-0 max-w-md">
-                                  <h4 className="text-sm font-bold text-white truncate">
-                                    {post.title}
-                                  </h4>
-                                  <p className="text-[11px] text-neutral-400 font-mono truncate">
-                                    /{post.slug}
-                                  </p>
-                                </div>
-                              </div>
-                            </td>
-                            <td className="py-4 px-4 font-mono">
-                              <span className="px-2.5 py-1 rounded-md bg-neutral-800 text-neutral-300 text-[11px] border border-neutral-700/60">
-                                {post.category}
-                              </span>
-                            </td>
-                            <td className="py-4 px-4">
-                              <span
-                                className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-mono uppercase tracking-wider font-bold ${
-                                  isPub
-                                    ? 'bg-[#D4FF00]/10 text-[#D4FF00] border border-[#D4FF00]/30'
-                                    : 'bg-amber-950/40 text-amber-400 border border-amber-800/40'
-                                }`}
-                              >
-                                {isPub ? <CheckCircle2 className="w-3 h-3" /> : <Clock className="w-3 h-3" />}
-                                {post.status || 'published'}
-                              </span>
-                            </td>
-                            <td className="py-4 px-4 text-neutral-400 font-mono text-[11px] whitespace-nowrap">
-                              {post.publishedAt
-                                ? new Date(post.publishedAt).toLocaleDateString('en-US', {
-                                    month: 'short',
-                                    day: 'numeric',
-                                    year: 'numeric',
-                                  })
-                                : '—'}
-                            </td>
-                            <td className="py-4 px-6 text-right">
-                              <div className="flex items-center justify-end gap-2">
-                                <button
-                                  onClick={() => handleTogglePublishBlog(postId)}
-                                  className={`p-2 rounded-lg border transition-colors ${
-                                    isPub
-                                      ? 'bg-neutral-800 text-neutral-300 hover:text-amber-400 border-neutral-700'
-                                      : 'bg-[#D4FF00]/10 text-[#D4FF00] hover:bg-[#D4FF00]/20 border-[#D4FF00]/30'
-                                  }`}
-                                  title={isPub ? 'Move to Draft' : 'Publish Article'}
-                                >
-                                  {isPub ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
-                                </button>
-                                <button
-                                  onClick={() => handleOpenEditBlog(post)}
-                                  className="p-2 rounded-lg bg-neutral-800 text-neutral-300 hover:text-white hover:bg-neutral-700 border border-neutral-700 transition-colors"
-                                  title="Edit Article"
-                                >
-                                  <Edit3 className="w-3.5 h-3.5" />
-                                </button>
-                                <button
-                                  onClick={() => handleDeleteBlog(postId, post.title)}
-                                  className="p-2 rounded-lg bg-red-950/40 text-red-400 hover:bg-red-900/60 border border-red-800/60 transition-colors"
-                                  title="Delete Article"
-                                >
-                                  <Trash2 className="w-3.5 h-3.5" />
-                                </button>
-                              </div>
-                            </td>
-                          </tr>
-                        );
-                      })
-                    )}
-                  </tbody>
-                </table>
-              </div>
-            </div>
-          </motion.div>
-        )}
-
-        {/* TAB 3: TECH UPDATE MANAGEMENT */}
-        {activeTab === 'tech-updates' && (
-          <motion.div
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.3 }}
-            className="space-y-6"
-          >
-            {/* Header & Controls */}
-            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-              <div>
-                <h3 className="text-base font-bold uppercase tracking-wider text-white">
-                  Fetched Tech Radar Updates
-                </h3>
-                <p className="text-xs text-neutral-400">
-                  Manage external intelligence feeds, approve items, and edit AI summaries.
-                </p>
-              </div>
-
-              <div className="flex items-center gap-3">
-                <select
-                  value={updateCategoryFilter}
-                  onChange={(e) => setUpdateCategoryFilter(e.target.value)}
-                  className="bg-neutral-900 border border-neutral-800 rounded-xl px-3 py-2 text-xs text-neutral-300 focus:outline-none focus:border-[#D4FF00] font-mono"
-                >
-                  <option value="ALL">All Categories</option>
-                  {BLOG_CATEGORIES.map((c) => (
-                    <option key={c} value={c}>
-                      {c}
-                    </option>
-                  ))}
-                </select>
-
-                <button
-                  onClick={handleSyncUpdatesWithAI}
-                  disabled={syncingUpdates}
-                  className="py-2 px-4 rounded-xl bg-neutral-900 hover:bg-neutral-800 text-white border border-neutral-700 text-xs font-mono flex items-center gap-2 transition-colors disabled:opacity-50"
-                >
-                  <RefreshCw className={`w-3.5 h-3.5 text-[#D4FF00] ${syncingUpdates ? 'animate-spin' : ''}`} />
-                  {syncingUpdates ? 'Syncing...' : 'Sync with Gemini'}
-                </button>
-              </div>
-            </div>
-
-            {/* Updates Cards Grid */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              {loadingUpdates ? (
-                <div className="col-span-full py-12 text-center text-neutral-500 font-mono">
-                  Loading tech updates...
+                <div className="md:col-span-5">
+                  <select
+                    value={blogCategoryFilter}
+                    onChange={(e) => setBlogCategoryFilter(e.target.value)}
+                    className="w-full py-2.5 px-3 bg-white border border-[#1D1D1B]/25 font-mono text-xs font-bold uppercase focus:outline-none focus:border-[#1D1D1B]"
+                  >
+                    <option value="ALL">ALL CATEGORIES ({blogs.length})</option>
+                    {BLOG_CATEGORIES.map((c) => (
+                      <option key={c} value={c}>
+                        {c}
+                      </option>
+                    ))}
+                  </select>
                 </div>
-              ) : filteredUpdates.length === 0 ? (
-                <div className="col-span-full py-12 text-center text-neutral-500 font-mono">
-                  No tech updates found.
+              </div>
+
+              {/* Blogs Table / Cards */}
+              {loadingBlogs ? (
+                <div className="p-12 text-center bg-white border border-[#1D1D1B]/20 font-mono text-xs uppercase text-[#6E6A61]">
+                  Loading notebook articles...
+                </div>
+              ) : filteredBlogs.length === 0 ? (
+                <div className="p-12 text-center bg-white border border-[#1D1D1B]/20 font-mono text-xs uppercase text-[#6E6A61]">
+                  No articles match the active filter.
                 </div>
               ) : (
-                filteredUpdates.map((item) => {
-                  const updateId = item._id || item.id;
-                  const isApproved = item.approved !== false;
-                  return (
-                    <div
-                      key={updateId}
-                      className="p-5 rounded-2xl bg-neutral-900/40 border border-neutral-800 hover:border-neutral-700 transition-colors flex flex-col justify-between"
-                    >
-                      <div>
-                        {/* Meta header */}
-                        <div className="flex items-center justify-between gap-2 mb-3">
-                          <span className="text-[10px] font-mono uppercase px-2 py-0.5 rounded bg-neutral-800 text-[#D4FF00] border border-neutral-700">
-                            {item.category || 'Tech'}
-                          </span>
-                          <span className="text-[10px] font-mono text-neutral-500">
-                            Source: {item.source || 'Public Feed'}
-                          </span>
+                <div className="bg-white border border-[#1D1D1B]/20 divide-y divide-[#1D1D1B]/15">
+                  {filteredBlogs.map((post) => {
+                    const id = post._id || post.id;
+                    const isPublished = post.status === 'published';
+                    return (
+                      <div
+                        key={id}
+                        className="p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4 hover:bg-[#F3EFE6]/50 transition-colors"
+                      >
+                        <div className="min-w-0 flex-1 space-y-1.5">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <span className="bg-[#F6B81D] text-[#1D1D1B] font-mono text-[10px] font-bold uppercase px-2 py-0.5">
+                              {post.category}
+                            </span>
+                            <span
+                              className={`font-mono text-[10px] font-bold uppercase px-2 py-0.5 border ${
+                                isPublished
+                                  ? 'bg-[#2E9E5B]/15 border-[#2E9E5B] text-[#2E9E5B]'
+                                  : 'bg-[#DDD6C7] border-[#1D1D1B]/30 text-[#1D1D1B]'
+                              }`}
+                            >
+                              {post.status}
+                            </span>
+                            <span className="font-mono text-[10px] text-[#6E6A61]">
+                              {post.publishedAt
+                                ? new Date(post.publishedAt).toLocaleDateString()
+                                : 'Unscheduled'}
+                            </span>
+                          </div>
+                          <h3 className="font-display font-bold text-lg text-[#1D1D1B] truncate">
+                            {post.title}
+                          </h3>
+                          <p className="text-xs text-[#6E6A61] line-clamp-1">{post.excerpt}</p>
                         </div>
 
-                        {/* Title & Link */}
-                        <h4 className="text-sm font-bold text-white mb-2 line-clamp-2">
-                          {item.title}
-                        </h4>
+                        <div className="flex flex-wrap items-center gap-2 shrink-0">
+                          <button
+                            type="button"
+                            onClick={() => handleTogglePublishBlog(id)}
+                            className="px-3 py-1.5 bg-[#F3EFE6] hover:bg-[#F6B81D] border border-[#1D1D1B]/25 font-mono text-[10px] font-bold uppercase inline-flex items-center gap-1.5 transition-colors cursor-pointer"
+                            title="Toggle publish status"
+                          >
+                            {isPublished ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
+                            {isPublished ? 'Unpublish' : 'Publish'}
+                          </button>
 
-                        {/* AI Summary */}
-                        <div className="p-3 rounded-xl bg-neutral-950/60 border border-neutral-800/80 mb-3">
-                          <div className="flex items-center gap-1.5 text-[10px] uppercase font-mono tracking-widest text-[#D4FF00] mb-1">
-                            <Sparkles className="w-3 h-3" />
-                            AI Synthesized Summary
+                          <button
+                            type="button"
+                            onClick={() => handleOpenEditBlog(post)}
+                            className="px-3 py-1.5 bg-white hover:bg-[#1D1D1B] hover:text-[#F3EFE6] border border-[#1D1D1B]/25 font-mono text-[10px] font-bold uppercase inline-flex items-center gap-1.5 transition-colors cursor-pointer"
+                          >
+                            <Edit3 className="w-3.5 h-3.5" />
+                            Edit
+                          </button>
+
+                          <button
+                            type="button"
+                            onClick={() => handleDeleteBlog(id, post.title)}
+                            className="px-3 py-1.5 bg-white hover:bg-[#EE4B22] hover:text-white border border-[#1D1D1B]/25 font-mono text-[10px] font-bold uppercase inline-flex items-center gap-1.5 transition-colors cursor-pointer"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                            Delete
+                          </button>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+            </motion.div>
+          )}
+
+          {/* TAB 3: TECH RADAR UPDATES */}
+          {activeTab === 'tech-updates' && (
+            <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="space-y-6">
+              <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[#1D1D1B]/20 pb-6">
+                <div>
+                  <span className="inline-block bg-[#EE4B22] text-white font-mono text-[10px] font-bold uppercase tracking-[0.14em] px-2.5 py-1 mb-2">
+                    RADAR DISPATCHES
+                  </span>
+                  <h1 className="font-display font-bold text-3xl uppercase tracking-tight">
+                    Live{' '}
+                    <span className="font-serif italic font-semibold lowercase">ecosystem</span>{' '}
+                    Signals
+                  </h1>
+                </div>
+
+                <div className="flex items-center gap-3">
+                  <select
+                    value={updateCategoryFilter}
+                    onChange={(e) => setUpdateCategoryFilter(e.target.value)}
+                    className="py-2 px-3 bg-white border border-[#1D1D1B]/25 font-mono text-xs font-bold uppercase"
+                  >
+                    <option value="ALL">ALL STACKS</option>
+                    {['Flutter', 'Dart', 'AI', 'Gemini', 'IoT', 'React', 'Node.js'].map((c) => (
+                      <option key={c} value={c}>
+                        {c}
+                      </option>
+                    ))}
+                  </select>
+
+                  <button
+                    type="button"
+                    onClick={handleSyncUpdatesWithAI}
+                    disabled={syncingUpdates}
+                    className="py-2 px-4 bg-[#1D1D1B] hover:bg-[#1885D8] text-[#F3EFE6] font-mono text-xs font-bold uppercase inline-flex items-center gap-2 transition-colors cursor-pointer"
+                  >
+                    <RefreshCw className={`w-3.5 h-3.5 ${syncingUpdates ? 'animate-spin' : ''}`} />
+                    {syncingUpdates ? 'Syncing...' : 'AI Sync'}
+                  </button>
+                </div>
+              </div>
+
+              {loadingUpdates ? (
+                <div className="p-12 text-center bg-white border border-[#1D1D1B]/20 font-mono text-xs uppercase text-[#6E6A61]">
+                  Loading radar feed...
+                </div>
+              ) : filteredUpdates.length === 0 ? (
+                <div className="p-12 text-center bg-white border border-[#1D1D1B]/20 font-mono text-xs uppercase text-[#6E6A61]">
+                  No tech radar dispatches found.
+                </div>
+              ) : (
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  {filteredUpdates.map((item) => {
+                    const id = item._id || item.id;
+                    return (
+                      <div
+                        key={id}
+                        className="bg-white border border-[#1D1D1B]/20 p-5 flex flex-col justify-between gap-4"
+                      >
+                        <div className="space-y-2.5">
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="bg-[#1885D8] text-white font-mono text-[10px] font-bold uppercase px-2 py-0.5">
+                              {item.category || 'TECH'}
+                            </span>
+                            <span
+                              className={`font-mono text-[10px] font-bold uppercase px-2 py-0.5 border ${
+                                item.approved
+                                  ? 'bg-[#2E9E5B]/15 border-[#2E9E5B] text-[#2E9E5B]'
+                                  : 'bg-[#F6B81D]/30 border-[#1D1D1B]/30 text-[#1D1D1B]'
+                              }`}
+                            >
+                              {item.approved ? 'APPROVED' : 'PENDING'}
+                            </span>
                           </div>
-                          <p className="text-xs text-neutral-300 leading-relaxed line-clamp-3">
+
+                          <h3 className="font-display font-bold text-base text-[#1D1D1B] leading-snug">
+                            {item.title}
+                          </h3>
+                          <p className="text-xs text-[#6E6A61] leading-relaxed line-clamp-3">
                             {item.summary}
                           </p>
                         </div>
 
-                        {/* Key Takeaways */}
-                        {item.keyTakeaways && item.keyTakeaways.length > 0 && (
-                          <div className="mb-3 space-y-1">
-                            <span className="text-[10px] uppercase font-mono tracking-widest text-neutral-400">
-                              Key Takeaways:
-                            </span>
-                            <ul className="text-xs text-neutral-400 list-disc list-inside space-y-0.5">
-                              {item.keyTakeaways.slice(0, 2).map((k, idx) => (
-                                <li key={idx} className="truncate">
-                                  {k}
-                                </li>
-                              ))}
-                            </ul>
+                        <div className="pt-4 border-t border-[#1D1D1B]/15 flex flex-wrap items-center justify-between gap-2">
+                          <div className="flex items-center gap-2">
+                            <button
+                              type="button"
+                              onClick={() => handleToggleApproveUpdate(item)}
+                              className="px-2.5 py-1.5 bg-[#F3EFE6] hover:bg-[#F6B81D] border border-[#1D1D1B]/25 font-mono text-[10px] font-bold uppercase inline-flex items-center gap-1 cursor-pointer"
+                            >
+                              {item.approved ? (
+                                <XCircle className="w-3.5 h-3.5" />
+                              ) : (
+                                <CheckCircle2 className="w-3.5 h-3.5" />
+                              )}
+                              {item.approved ? 'Hide' : 'Approve'}
+                            </button>
+
+                            <button
+                              type="button"
+                              onClick={() => handleOpenEditUpdate(item)}
+                              className="px-2.5 py-1.5 bg-white hover:bg-[#1D1D1B] hover:text-[#F3EFE6] border border-[#1D1D1B]/25 font-mono text-[10px] font-bold uppercase inline-flex items-center gap-1 cursor-pointer"
+                            >
+                              <Edit3 className="w-3.5 h-3.5" /> Edit
+                            </button>
+
+                            <button
+                              type="button"
+                              onClick={() => handleDeleteUpdate(id, item.title)}
+                              className="px-2.5 py-1.5 bg-white hover:bg-[#EE4B22] hover:text-white border border-[#1D1D1B]/25 font-mono text-[10px] font-bold uppercase inline-flex items-center gap-1 cursor-pointer"
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                            </button>
                           </div>
-                        )}
 
-                        {/* Tags */}
-                        {item.tags && (
-                          <div className="flex flex-wrap gap-1.5 mb-4">
-                            {item.tags.map((t, tidx) => (
-                              <span
-                                key={tidx}
-                                className="text-[9px] font-mono px-2 py-0.5 rounded bg-neutral-900 text-neutral-400 border border-neutral-800"
-                              >
-                                #{t}
-                              </span>
-                            ))}
-                          </div>
-                        )}
-                      </div>
-
-                      {/* Footer Actions */}
-                      <div className="pt-3 border-t border-neutral-800/80 flex items-center justify-between gap-2">
-                        <button
-                          onClick={() => handleToggleApproveUpdate(item)}
-                          className={`px-3 py-1.5 rounded-lg text-xs font-mono flex items-center gap-1.5 transition-colors ${
-                            isApproved
-                              ? 'bg-[#D4FF00]/10 text-[#D4FF00] border border-[#D4FF00]/30 hover:bg-neutral-800'
-                              : 'bg-neutral-800 text-neutral-400 hover:text-[#D4FF00] border border-neutral-700'
-                          }`}
-                        >
-                          {isApproved ? (
-                            <>
-                              <CheckCircle2 className="w-3.5 h-3.5" /> Approved
-                            </>
-                          ) : (
-                            <>
-                              <XCircle className="w-3.5 h-3.5" /> Pending Approval
-                            </>
-                          )}
-                        </button>
-
-                        <div className="flex items-center gap-2">
-                          {item.originalUrl && (
+                          {item.sourceUrl && (
                             <a
-                              href={item.originalUrl}
+                              href={item.sourceUrl}
                               target="_blank"
                               rel="noreferrer"
-                              className="p-1.5 rounded-lg bg-neutral-800 text-neutral-400 hover:text-white border border-neutral-700 transition-colors"
-                              title="Original Article"
+                              className="font-mono text-[10px] uppercase text-[#1885D8] hover:underline inline-flex items-center gap-1"
                             >
-                              <ExternalLink className="w-3.5 h-3.5" />
+                              Source <ExternalLink className="w-3 h-3" />
                             </a>
                           )}
-                          <button
-                            onClick={() => handleOpenEditUpdate(item)}
-                            className="p-1.5 rounded-lg bg-neutral-800 text-neutral-300 hover:text-white border border-neutral-700 transition-colors"
-                            title="Edit AI Summary"
-                          >
-                            <Edit3 className="w-3.5 h-3.5" />
-                          </button>
-                          <button
-                            onClick={() => handleDeleteUpdate(updateId, item.title)}
-                            className="p-1.5 rounded-lg bg-red-950/40 text-red-400 hover:bg-red-900/60 border border-red-800/60 transition-colors"
-                            title="Delete Update"
-                          >
-                            <Trash2 className="w-3.5 h-3.5" />
-                          </button>
                         </div>
                       </div>
-                    </div>
-                  );
-                })
-              )}
-            </div>
-          </motion.div>
-        )}
-
-        {/* TAB 4: GEMINI AI STUDIO */}
-        {activeTab === 'gemini-studio' && (
-          <motion.div
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.3 }}
-            className="space-y-6"
-          >
-            <div className="p-6 rounded-2xl bg-gradient-to-br from-neutral-900/80 to-neutral-950 border border-neutral-800 relative overflow-hidden">
-              <div className="absolute top-0 right-0 w-96 h-96 bg-[#D4FF00]/5 rounded-full blur-3xl pointer-events-none" />
-
-              <div className="max-w-2xl">
-                <div className="flex items-center gap-2 text-xs font-mono uppercase tracking-widest text-[#D4FF00] mb-2">
-                  <Sparkles className="w-4 h-4" />
-                  Gemini AI Server Command Suite
+                    );
+                  })}
                 </div>
-                <h3 className="text-2xl font-black uppercase tracking-tight text-white mb-2">
-                  Backend AI Generation Studio
-                </h3>
-                <p className="text-xs text-neutral-400 leading-relaxed">
-                  All requests execute securely on Node.js using Google Gemini models. API keys remain protected and are never transmitted to client browsers.
-                </p>
+              )}
+            </motion.div>
+          )}
+
+          {/* TAB 4: GEMINI STUDIO */}
+          {activeTab === 'gemini-studio' && (
+            <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="space-y-6">
+              <div className="border-b border-[#1D1D1B]/20 pb-6">
+                <span className="inline-block bg-[#1885D8] text-white font-mono text-[10px] font-bold uppercase tracking-[0.14em] px-2.5 py-1 mb-2">
+                  GENERATIVE WORKBENCH
+                </span>
+                <h1 className="font-display font-bold text-3xl uppercase tracking-tight">
+                  Gemini{' '}
+                  <span className="font-serif italic font-semibold lowercase">editorial</span> Studio
+                </h1>
               </div>
 
-              {/* Tool Selector Tabs */}
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 mt-6">
-                {[
-                  { id: 'article', label: 'Generate Article', icon: Wand2 },
-                  { id: 'summary', label: 'Generate Summary', icon: FileText },
-                  { id: 'tags', label: 'Generate Tags', icon: Tag },
-                  { id: 'improve', label: 'Improve Content', icon: Sparkles },
-                ].map((t) => {
-                  const Icon = t.icon;
-                  const isCur = studioTool === t.id;
-                  return (
-                    <button
-                      key={t.id}
-                      onClick={() => {
-                        setStudioTool(t.id);
-                        setStudioResult(null);
-                      }}
-                      className={`p-3 rounded-xl border text-xs font-mono flex items-center justify-center gap-2 transition-all ${
-                        isCur
-                          ? 'bg-[#D4FF00] text-black font-bold border-[#D4FF00] shadow-md shadow-[#D4FF00]/20'
-                          : 'bg-neutral-900/80 text-neutral-300 border-neutral-800 hover:border-neutral-700'
-                      }`}
-                    >
-                      <Icon className="w-3.5 h-3.5" />
-                      <span>{t.label}</span>
-                    </button>
-                  );
-                })}
-              </div>
+              <div className="bg-white border border-[#1D1D1B]/20 p-6 space-y-6">
+                {/* Tool Selector Grid */}
+                <div className="grid grid-cols-2 lg:grid-cols-4 border border-[#1D1D1B]/20">
+                  {[
+                    { id: 'article', label: 'Draft Article', icon: FileText, color: 'bg-[#F27BA5]' },
+                    { id: 'summary', label: 'Excerpt Summary', icon: Sparkles, color: 'bg-[#F6B81D]' },
+                    { id: 'tags', label: 'Extract Tags', icon: Tag, color: 'bg-[#EE4B22]' },
+                    { id: 'improve', label: 'Polish Prose', icon: Wand2, color: 'bg-[#1885D8]' },
+                  ].map((t, idx) => {
+                    const Icon = t.icon;
+                    const isCur = studioTool === t.id;
+                    return (
+                      <button
+                        key={t.id}
+                        type="button"
+                        onClick={() => {
+                          setStudioTool(t.id);
+                          setStudioResult(null);
+                        }}
+                        className={`p-3.5 font-mono text-xs font-bold uppercase flex items-center justify-center gap-2 cursor-pointer transition-colors ${
+                          idx < 3 ? 'border-b lg:border-b-0 lg:border-r border-[#1D1D1B]/20' : ''
+                        } ${
+                          isCur
+                            ? `${t.color} ${t.id === 'improve' ? 'text-white' : 'text-[#1D1D1B]'}`
+                            : 'bg-[#F3EFE6] text-[#1D1D1B] hover:bg-[#EAE3D5]'
+                        }`}
+                      >
+                        <Icon className="w-3.5 h-3.5" />
+                        <span>{t.label}</span>
+                      </button>
+                    );
+                  })}
+                </div>
 
-              {/* Tool Input Form */}
-              <div className="mt-6 space-y-4">
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                  <div className="sm:col-span-2">
-                    <label className="block text-[11px] font-mono uppercase tracking-widest text-neutral-300 mb-1.5">
-                      {studioTool === 'article'
-                        ? 'Topic / Prompt'
-                        : studioTool === 'improve'
-                        ? 'Content to Refine'
-                        : 'Source Content / Article Text'}
+                {/* Workbench Inputs */}
+                <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+                  <div className="lg:col-span-8">
+                    <label className="block font-mono text-[10px] font-bold uppercase tracking-[0.14em] text-[#6E6A61] mb-2">
+                      Prompt Topic or Source Draft
                     </label>
                     <textarea
-                      rows={studioTool === 'article' ? 3 : 5}
+                      rows={studioTool === 'article' ? 4 : 6}
                       value={studioInputText}
                       onChange={(e) => setStudioInputText(e.target.value)}
-                      placeholder={
-                        studioTool === 'article'
-                          ? 'e.g. Building an enterprise Flutter app with BLoC and Offline-First SQLite sync'
-                          : 'Paste raw technical draft or content to process with Gemini...'
-                      }
-                      className="w-full bg-neutral-950 border border-neutral-800 rounded-xl p-3.5 text-xs text-white placeholder-neutral-600 focus:outline-none focus:border-[#D4FF00] transition-colors"
+                      placeholder="Enter topic (e.g., Flutter MQTT Clean Architecture) or draft text for Gemini..."
+                      className="w-full bg-[#F3EFE6]/60 border border-[#1D1D1B]/25 p-4 font-mono text-xs text-[#1D1D1B] focus:outline-none focus:border-[#1D1D1B] focus:bg-white"
                     />
                   </div>
 
-                  <div>
-                    <label className="block text-[11px] font-mono uppercase tracking-widest text-neutral-300 mb-1.5">
-                      Category Context
-                    </label>
-                    <select
-                      value={studioCategory}
-                      onChange={(e) => setStudioCategory(e.target.value)}
-                      className="w-full bg-neutral-950 border border-neutral-800 rounded-xl p-3 text-xs text-neutral-300 focus:outline-none focus:border-[#D4FF00] font-mono"
-                    >
-                      {BLOG_CATEGORIES.map((c) => (
-                        <option key={c} value={c}>
-                          {c}
-                        </option>
-                      ))}
-                    </select>
+                  <div className="lg:col-span-4 space-y-4">
+                    <div>
+                      <label className="block font-mono text-[10px] font-bold uppercase tracking-[0.14em] text-[#6E6A61] mb-2">
+                        Stack Category
+                      </label>
+                      <select
+                        value={studioCategory}
+                        onChange={(e) => setStudioCategory(e.target.value)}
+                        className="w-full bg-[#F3EFE6]/60 border border-[#1D1D1B]/25 p-2.5 font-mono text-xs font-bold focus:outline-none focus:border-[#1D1D1B]"
+                      >
+                        {BLOG_CATEGORIES.map((c) => (
+                          <option key={c} value={c}>
+                            {c}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
 
                     {studioTool === 'improve' && (
-                      <div className="mt-3">
-                        <label className="block text-[11px] font-mono uppercase tracking-widest text-neutral-300 mb-1.5">
-                          Tone / Instruction
+                      <div>
+                        <label className="block font-mono text-[10px] font-bold uppercase tracking-[0.14em] text-[#6E6A61] mb-2">
+                          Editorial Instruction
                         </label>
                         <input
                           type="text"
                           value={studioInstruction}
                           onChange={(e) => setStudioInstruction(e.target.value)}
-                          placeholder="e.g. Make it more concise & editorial"
-                          className="w-full bg-neutral-950 border border-neutral-800 rounded-xl p-2.5 text-xs text-white focus:outline-none focus:border-[#D4FF00]"
+                          placeholder="Tone / Target audience..."
+                          className="w-full bg-[#F3EFE6]/60 border border-[#1D1D1B]/25 p-2.5 font-mono text-xs focus:outline-none focus:border-[#1D1D1B]"
                         />
                       </div>
                     )}
-                  </div>
-                </div>
 
-                <div className="flex items-center justify-end gap-3">
-                  <button
-                    onClick={handleExecuteStudioTool}
-                    disabled={studioLoading}
-                    className="py-2.5 px-6 rounded-xl bg-white text-black hover:bg-[#D4FF00] font-bold text-xs uppercase tracking-wider transition-all duration-200 flex items-center gap-2 shadow-lg disabled:opacity-50"
-                  >
-                    {studioLoading ? (
-                      <>
-                        <div className="w-3.5 h-3.5 border-2 border-black border-t-transparent rounded-full animate-spin" />
-                        Generating with Gemini...
-                      </>
-                    ) : (
-                      <>
-                        <Sparkles className="w-4 h-4" /> Run Gemini Tool
-                      </>
-                    )}
-                  </button>
-                </div>
-              </div>
-
-              {/* Tool Result Viewer */}
-              {studioResult && (
-                <motion.div
-                  initial={{ opacity: 0, y: 10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  className="mt-6 pt-6 border-t border-neutral-800"
-                >
-                  <div className="flex items-center justify-between mb-3">
-                    <span className="text-[11px] font-mono uppercase tracking-widest text-[#D4FF00] flex items-center gap-2">
-                      <CheckCircle2 className="w-4 h-4" /> Gemini AI Response
-                    </span>
                     <button
-                      onClick={handleCopyStudioResult}
-                      className="px-3 py-1 rounded-lg bg-neutral-800 hover:bg-neutral-700 text-neutral-300 text-[11px] font-mono flex items-center gap-1.5 transition-colors"
+                      type="button"
+                      onClick={handleExecuteStudioTool}
+                      disabled={studioLoading}
+                      className="w-full py-3.5 px-4 bg-[#1D1D1B] hover:bg-[#EE4B22] disabled:opacity-60 text-[#F3EFE6] font-mono text-xs font-bold uppercase tracking-[0.14em] flex items-center justify-center gap-2 transition-colors cursor-pointer"
                     >
-                      {copiedStudio ? <Check className="w-3 h-3 text-[#D4FF00]" /> : <Copy className="w-3 h-3" />}
-                      {copiedStudio ? 'Copied' : 'Copy Output'}
+                      <Sparkles className="w-4 h-4" />
+                      {studioLoading ? 'Generating...' : 'Run Gemini'}
                     </button>
                   </div>
+                </div>
 
-                  <div className="p-4 rounded-xl bg-neutral-950 border border-neutral-800 font-mono text-xs text-neutral-200 overflow-x-auto whitespace-pre-wrap leading-relaxed max-h-96 overflow-y-auto">
-                    {typeof studioResult === 'object'
-                      ? JSON.stringify(studioResult, null, 2)
-                      : String(studioResult)}
+                {/* Output Sheet */}
+                {studioResult && (
+                  <div className="bg-[#1D1D1B] text-[#F3EFE6] border border-[#1D1D1B] p-5 space-y-3">
+                    <div className="flex items-center justify-between border-b border-white/15 pb-3 font-mono text-xs font-bold">
+                      <span className="text-[#F6B81D] uppercase tracking-wider">
+                        GEMINI OUTPUT SHEET
+                      </span>
+                      <button
+                        type="button"
+                        onClick={handleCopyStudioResult}
+                        className="px-3 py-1 bg-[#F3EFE6] hover:bg-[#F6B81D] text-[#1D1D1B] text-[10px] font-bold uppercase inline-flex items-center gap-1.5 cursor-pointer"
+                      >
+                        {copiedStudio ? <Check className="w-3 h-3" /> : <Copy className="w-3 h-3" />}
+                        {copiedStudio ? 'COPIED' : 'COPY'}
+                      </button>
+                    </div>
+                    <pre className="font-mono text-xs whitespace-pre-wrap max-h-80 overflow-y-auto leading-relaxed">
+                      {typeof studioResult === 'object'
+                        ? JSON.stringify(studioResult, null, 2)
+                        : String(studioResult)}
+                    </pre>
                   </div>
-                </motion.div>
-              )}
-            </div>
-          </motion.div>
-        )}
-      </main>
+                )}
+              </div>
+            </motion.div>
+          )}
+        </main>
 
-      {/* MODAL 1: CREATE / EDIT BLOG POST WITH INTEGRATED GEMINI TOOLS */}
+        {/* Bottom Hairline Footer Strip */}
+        <footer className="border-t border-[#1D1D1B]/20 px-6 py-3.5 bg-[#EAE3D5] flex flex-wrap items-center justify-between gap-3">
+          <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#6E6A61]">
+            ABDULLA.DEV — ADMIN NOTEBOOK CONSOLE
+          </span>
+          <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#6E6A61]">
+            VERSION 4.0 • PUBLIC NOTEBOOK ARCHITECTURE
+          </span>
+        </footer>
+      </div>
+
+      {/* CREATE / EDIT BLOG MODAL */}
       <AnimatePresence>
         {blogModalOpen && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 overflow-y-auto backdrop-blur-md bg-black/80">
+          <div className="fixed inset-0 z-50 bg-[#1D1D1B]/70 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
             <motion.div
-              initial={{ opacity: 0, scale: 0.95 }}
+              initial={{ opacity: 0, scale: 0.98 }}
               animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.95 }}
-              className="bg-neutral-900 border border-neutral-800 rounded-2xl max-w-4xl w-full p-6 sm:p-8 relative shadow-2xl max-h-[90vh] overflow-y-auto"
+              exit={{ opacity: 0, scale: 0.98 }}
+              className="bg-[#F3EFE6] border border-[#1D1D1B] w-full max-w-4xl max-h-[92vh] overflow-y-auto"
             >
-              {/* Modal Header */}
-              <div className="flex items-center justify-between border-b border-neutral-800 pb-4 mb-6">
+              <div className="sticky top-0 z-10 bg-[#EAE3D5] border-b border-[#1D1D1B]/20 px-6 py-4 flex items-center justify-between">
                 <div>
-                  <h3 className="text-lg font-bold text-white uppercase tracking-tight flex items-center gap-2">
-                    {editingBlogId ? 'Edit Article' : 'Create New Article'}
-                    <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-neutral-800 text-[#D4FF00] border border-neutral-700">
-                      EDITORIAL CMS
-                    </span>
-                  </h3>
-                  <p className="text-xs text-neutral-400">
-                    Full CRUD fields with backend Gemini AI assist tools
-                  </p>
+                  <span className="bg-[#F6B81D] text-[#1D1D1B] font-mono text-[9px] font-bold uppercase tracking-[0.14em] px-2 py-0.5">
+                    {editingBlogId ? 'EDIT NOTE' : 'NEW NOTE'}
+                  </span>
+                  <h2 className="font-display font-bold text-xl uppercase mt-1">
+                    {editingBlogId ? 'Edit Article Ledger' : 'Compose Article'}
+                  </h2>
                 </div>
                 <button
+                  type="button"
                   onClick={() => setBlogModalOpen(false)}
-                  className="p-2 rounded-lg bg-neutral-800 text-neutral-400 hover:text-white transition-colors"
+                  className="w-9 h-9 rounded-full border border-[#1D1D1B]/30 bg-white hover:bg-[#1D1D1B] hover:text-[#F3EFE6] flex items-center justify-center cursor-pointer"
                 >
-                  ✕
+                  <X className="w-4 h-4" />
                 </button>
               </div>
 
-              {/* Gemini AI Floating Toolstrip */}
-              <div className="mb-6 p-4 rounded-xl bg-gradient-to-r from-neutral-950 to-neutral-900 border border-neutral-800/80">
-                <div className="flex items-center justify-between gap-2 mb-2">
-                  <span className="text-[11px] font-mono uppercase tracking-wider text-[#D4FF00] flex items-center gap-1.5">
-                    <Sparkles className="w-3.5 h-3.5" />
-                    Gemini AI Assistant Tools
-                  </span>
-                  <span className="text-[10px] font-mono text-neutral-500">Secure Backend Service</span>
+              <form onSubmit={handleSaveBlog} className="p-6 space-y-5">
+                {/* Gemini Quick Assistant Bar */}
+                <div className="bg-[#DDD6C7] border border-[#1D1D1B]/25 p-4 space-y-3">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="font-mono text-[10px] font-bold uppercase tracking-[0.12em] inline-flex items-center gap-1.5">
+                      <Sparkles className="w-3.5 h-3.5 text-[#EE4B22]" /> Gemini Copilot Assist
+                    </span>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={handleGeminiGenerateSummary}
+                        disabled={aiGeneratingSummary}
+                        className="px-2.5 py-1 bg-white hover:bg-[#F6B81D] border border-[#1D1D1B]/25 font-mono text-[10px] font-bold uppercase cursor-pointer"
+                      >
+                        {aiGeneratingSummary ? 'Drafting...' : 'AI Excerpt'}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={handleGeminiGenerateTags}
+                        disabled={aiGeneratingTags}
+                        className="px-2.5 py-1 bg-white hover:bg-[#F27BA5] border border-[#1D1D1B]/25 font-mono text-[10px] font-bold uppercase cursor-pointer"
+                      >
+                        {aiGeneratingTags ? 'Tagging...' : 'AI Tags'}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={handleGeminiImproveContent}
+                        disabled={aiImprovingContent}
+                        className="px-2.5 py-1 bg-white hover:bg-[#1885D8] hover:text-white border border-[#1D1D1B]/25 font-mono text-[10px] font-bold uppercase cursor-pointer"
+                      >
+                        {aiImprovingContent ? 'Polishing...' : 'Polish Body'}
+                      </button>
+                    </div>
+                  </div>
+                  <div className="flex flex-col sm:flex-row gap-2">
+                    <input
+                      type="text"
+                      value={aiPromptTopic}
+                      onChange={(e) => setAiPromptTopic(e.target.value)}
+                      placeholder="Topic for full Gemini draft (e.g. MQTT vs WebSockets on ESP32)..."
+                      className="flex-1 px-3 py-2 bg-white border border-[#1D1D1B]/25 font-mono text-xs focus:outline-none"
+                    />
+                    <button
+                      type="button"
+                      onClick={handleGeminiGenerateArticle}
+                      disabled={aiGeneratingArticle}
+                      className="px-4 py-2 bg-[#1D1D1B] hover:bg-[#EE4B22] text-[#F3EFE6] font-mono text-[10px] font-bold uppercase shrink-0 cursor-pointer"
+                    >
+                      {aiGeneratingArticle ? 'Generating...' : 'Draft Full Post'}
+                    </button>
+                  </div>
                 </div>
 
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                  <button
-                    type="button"
-                    onClick={handleGeminiGenerateSummary}
-                    disabled={aiGeneratingSummary}
-                    className="py-2 px-3 rounded-lg bg-neutral-800 hover:bg-neutral-700 text-neutral-200 text-[11px] font-mono flex items-center justify-center gap-1.5 transition-colors border border-neutral-700 disabled:opacity-50"
-                  >
-                    {aiGeneratingSummary ? (
-                      <div className="w-3 h-3 border-2 border-[#D4FF00] border-t-transparent rounded-full animate-spin" />
-                    ) : (
-                      <Wand2 className="w-3 h-3 text-[#D4FF00]" />
-                    )}
-                    Generate Summary
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={handleGeminiGenerateTags}
-                    disabled={aiGeneratingTags}
-                    className="py-2 px-3 rounded-lg bg-neutral-800 hover:bg-neutral-700 text-neutral-200 text-[11px] font-mono flex items-center justify-center gap-1.5 transition-colors border border-neutral-700 disabled:opacity-50"
-                  >
-                    {aiGeneratingTags ? (
-                      <div className="w-3 h-3 border-2 border-[#D4FF00] border-t-transparent rounded-full animate-spin" />
-                    ) : (
-                      <Tag className="w-3 h-3 text-[#D4FF00]" />
-                    )}
-                    Generate Tags
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={handleGeminiGenerateArticle}
-                    disabled={aiGeneratingArticle}
-                    className="py-2 px-3 rounded-lg bg-neutral-800 hover:bg-neutral-700 text-neutral-200 text-[11px] font-mono flex items-center justify-center gap-1.5 transition-colors border border-neutral-700 disabled:opacity-50"
-                  >
-                    {aiGeneratingArticle ? (
-                      <div className="w-3 h-3 border-2 border-[#D4FF00] border-t-transparent rounded-full animate-spin" />
-                    ) : (
-                      <Sparkles className="w-3 h-3 text-[#D4FF00]" />
-                    )}
-                    Generate Article
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={handleGeminiImproveContent}
-                    disabled={aiImprovingContent}
-                    className="py-2 px-3 rounded-lg bg-neutral-800 hover:bg-neutral-700 text-neutral-200 text-[11px] font-mono flex items-center justify-center gap-1.5 transition-colors border border-neutral-700 disabled:opacity-50"
-                  >
-                    {aiImprovingContent ? (
-                      <div className="w-3 h-3 border-2 border-[#D4FF00] border-t-transparent rounded-full animate-spin" />
-                    ) : (
-                      <RefreshCw className="w-3 h-3 text-[#D4FF00]" />
-                    )}
-                    Improve Content
-                  </button>
-                </div>
-              </div>
-
-              {/* Form Fields */}
-              <form onSubmit={handleSaveBlog} className="space-y-4">
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-[11px] font-mono uppercase tracking-widest text-neutral-300 mb-1">
+                    <label className="block font-mono text-[10px] font-bold uppercase tracking-[0.12em] mb-1.5">
                       Title *
                     </label>
                     <input
                       type="text"
+                      required
                       value={blogForm.title}
                       onChange={handleTitleChange}
-                      placeholder="e.g. Architecting Flutter IoT Systems"
-                      className="w-full bg-neutral-950 border border-neutral-800 rounded-lg px-3.5 py-2 text-xs text-white placeholder-neutral-600 focus:outline-none focus:border-[#D4FF00]"
-                      required
+                      className="w-full px-3.5 py-2.5 bg-white border border-[#1D1D1B]/25 text-sm font-display font-semibold focus:outline-none focus:border-[#1D1D1B]"
                     />
                   </div>
-
                   <div>
-                    <label className="block text-[11px] font-mono uppercase tracking-widest text-neutral-300 mb-1">
-                      Slug *
+                    <label className="block font-mono text-[10px] font-bold uppercase tracking-[0.12em] mb-1.5">
+                      URL Slug
                     </label>
                     <input
                       type="text"
                       value={blogForm.slug}
                       onChange={(e) => setBlogForm({ ...blogForm, slug: e.target.value })}
-                      placeholder="architecting-flutter-iot-systems"
-                      className="w-full bg-neutral-950 border border-neutral-800 rounded-lg px-3.5 py-2 text-xs text-white placeholder-neutral-600 focus:outline-none focus:border-[#D4FF00] font-mono"
-                      required
+                      className="w-full px-3.5 py-2.5 bg-white border border-[#1D1D1B]/25 font-mono text-xs focus:outline-none focus:border-[#1D1D1B]"
                     />
                   </div>
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                   <div>
-                    <label className="block text-[11px] font-mono uppercase tracking-widest text-neutral-300 mb-1">
+                    <label className="block font-mono text-[10px] font-bold uppercase tracking-[0.12em] mb-1.5">
                       Category
                     </label>
                     <select
                       value={blogForm.category}
                       onChange={(e) => setBlogForm({ ...blogForm, category: e.target.value })}
-                      className="w-full bg-neutral-950 border border-neutral-800 rounded-lg px-3.5 py-2 text-xs text-neutral-300 focus:outline-none focus:border-[#D4FF00] font-mono"
+                      className="w-full px-3 py-2.5 bg-white border border-[#1D1D1B]/25 font-mono text-xs font-bold"
                     >
                       {BLOG_CATEGORIES.map((c) => (
                         <option key={c} value={c}>
@@ -1462,111 +1416,97 @@ const AdminDashboardPage = () => {
                       ))}
                     </select>
                   </div>
-
                   <div>
-                    <label className="block text-[11px] font-mono uppercase tracking-widest text-neutral-300 mb-1">
+                    <label className="block font-mono text-[10px] font-bold uppercase tracking-[0.12em] mb-1.5">
                       Status
                     </label>
                     <select
                       value={blogForm.status}
                       onChange={(e) => setBlogForm({ ...blogForm, status: e.target.value })}
-                      className="w-full bg-neutral-950 border border-neutral-800 rounded-lg px-3.5 py-2 text-xs text-neutral-300 focus:outline-none focus:border-[#D4FF00] font-mono"
+                      className="w-full px-3 py-2.5 bg-white border border-[#1D1D1B]/25 font-mono text-xs font-bold uppercase"
                     >
                       <option value="published">Published</option>
                       <option value="draft">Draft</option>
                     </select>
                   </div>
-
                   <div>
-                    <label className="block text-[11px] font-mono uppercase tracking-widest text-neutral-300 mb-1">
+                    <label className="block font-mono text-[10px] font-bold uppercase tracking-[0.12em] mb-1.5">
                       Publish Date
                     </label>
                     <input
                       type="date"
                       value={blogForm.publishedAt}
                       onChange={(e) => setBlogForm({ ...blogForm, publishedAt: e.target.value })}
-                      className="w-full bg-neutral-950 border border-neutral-800 rounded-lg px-3.5 py-2 text-xs text-neutral-300 focus:outline-none focus:border-[#D4FF00] font-mono"
+                      className="w-full px-3 py-2.5 bg-white border border-[#1D1D1B]/25 font-mono text-xs"
+                    />
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label className="block font-mono text-[10px] font-bold uppercase tracking-[0.12em] mb-1.5">
+                      Cover Image URL
+                    </label>
+                    <input
+                      type="text"
+                      value={blogForm.coverImage}
+                      onChange={(e) => setBlogForm({ ...blogForm, coverImage: e.target.value })}
+                      className="w-full px-3.5 py-2.5 bg-white border border-[#1D1D1B]/25 font-mono text-xs focus:outline-none"
+                    />
+                  </div>
+                  <div>
+                    <label className="block font-mono text-[10px] font-bold uppercase tracking-[0.12em] mb-1.5">
+                      Tags (comma separated)
+                    </label>
+                    <input
+                      type="text"
+                      value={blogForm.tags}
+                      onChange={(e) => setBlogForm({ ...blogForm, tags: e.target.value })}
+                      placeholder="Flutter, Clean Architecture, MQTT"
+                      className="w-full px-3.5 py-2.5 bg-white border border-[#1D1D1B]/25 font-mono text-xs focus:outline-none"
                     />
                   </div>
                 </div>
 
                 <div>
-                  <label className="block text-[11px] font-mono uppercase tracking-widest text-neutral-300 mb-1">
-                    Cover Image URL
-                  </label>
-                  <input
-                    type="url"
-                    value={blogForm.coverImage}
-                    onChange={(e) => setBlogForm({ ...blogForm, coverImage: e.target.value })}
-                    placeholder="https://images.unsplash.com/..."
-                    className="w-full bg-neutral-950 border border-neutral-800 rounded-lg px-3.5 py-2 text-xs text-white placeholder-neutral-600 focus:outline-none focus:border-[#D4FF00] font-mono"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-[11px] font-mono uppercase tracking-widest text-neutral-300 mb-1">
-                    Excerpt (Short summary)
+                  <label className="block font-mono text-[10px] font-bold uppercase tracking-[0.12em] mb-1.5">
+                    Excerpt
                   </label>
                   <textarea
                     rows={2}
                     value={blogForm.excerpt}
                     onChange={(e) => setBlogForm({ ...blogForm, excerpt: e.target.value })}
-                    placeholder="Brief 1-2 sentence overview for the article preview card..."
-                    className="w-full bg-neutral-950 border border-neutral-800 rounded-lg px-3.5 py-2 text-xs text-white placeholder-neutral-600 focus:outline-none focus:border-[#D4FF00]"
+                    className="w-full px-3.5 py-2.5 bg-white border border-[#1D1D1B]/25 text-xs focus:outline-none"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-[11px] font-mono uppercase tracking-widest text-neutral-300 mb-1">
-                    Tags (Comma-separated)
-                  </label>
-                  <input
-                    type="text"
-                    value={blogForm.tags}
-                    onChange={(e) => setBlogForm({ ...blogForm, tags: e.target.value })}
-                    placeholder="Flutter, Clean Architecture, BLoC, MQTT"
-                    className="w-full bg-neutral-950 border border-neutral-800 rounded-lg px-3.5 py-2 text-xs text-white placeholder-neutral-600 focus:outline-none focus:border-[#D4FF00] font-mono"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-[11px] font-mono uppercase tracking-widest text-neutral-300 mb-1">
-                    Article Content (Markdown supported) *
+                  <label className="block font-mono text-[10px] font-bold uppercase tracking-[0.12em] mb-1.5">
+                    Markdown Body *
                   </label>
                   <textarea
                     rows={8}
+                    required
                     value={blogForm.content}
                     onChange={(e) => setBlogForm({ ...blogForm, content: e.target.value })}
-                    placeholder="# Introduction..."
-                    className="w-full bg-neutral-950 border border-neutral-800 rounded-lg px-3.5 py-2.5 text-xs text-white placeholder-neutral-600 focus:outline-none focus:border-[#D4FF00] font-mono"
-                    required
+                    className="w-full px-3.5 py-3 bg-white border border-[#1D1D1B]/25 font-mono text-xs focus:outline-none"
                   />
                 </div>
 
-                {/* Modal Footer Buttons */}
-                <div className="pt-4 border-t border-neutral-800 flex items-center justify-end gap-3">
+                <div className="pt-4 border-t border-[#1D1D1B]/15 flex items-center justify-end gap-3">
                   <button
                     type="button"
                     onClick={() => setBlogModalOpen(false)}
-                    className="py-2.5 px-4 rounded-lg bg-neutral-800 text-neutral-300 hover:text-white text-xs font-mono transition-colors"
+                    className="px-5 py-2.5 bg-white border border-[#1D1D1B]/30 font-mono text-xs font-bold uppercase cursor-pointer"
                   >
                     Cancel
                   </button>
                   <button
                     type="submit"
                     disabled={savingBlog}
-                    className="py-2.5 px-6 rounded-lg bg-white text-black hover:bg-[#D4FF00] font-bold text-xs uppercase tracking-wider transition-all duration-200 flex items-center gap-2 shadow-lg disabled:opacity-50"
+                    className="px-6 py-2.5 bg-[#1D1D1B] hover:bg-[#EE4B22] text-[#F3EFE6] font-mono text-xs font-bold uppercase cursor-pointer"
                   >
-                    {savingBlog ? (
-                      <>
-                        <div className="w-3.5 h-3.5 border-2 border-black border-t-transparent rounded-full animate-spin" />
-                        Saving...
-                      </>
-                    ) : (
-                      <>
-                        <CheckCircle2 className="w-4 h-4" /> Save & Commit Article
-                      </>
-                    )}
+                    {savingBlog ? 'Saving...' : editingBlogId ? 'Save Changes' : 'Publish Article'}
                   </button>
                 </div>
               </form>
@@ -1575,52 +1515,44 @@ const AdminDashboardPage = () => {
         )}
       </AnimatePresence>
 
-      {/* MODAL 2: EDIT TECH UPDATE */}
+      {/* EDIT TECH UPDATE MODAL */}
       <AnimatePresence>
-        {updateModalOpen && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 overflow-y-auto backdrop-blur-md bg-black/80">
+        {updateModalOpen && editingUpdate && (
+          <div className="fixed inset-0 z-50 bg-[#1D1D1B]/70 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
             <motion.div
-              initial={{ opacity: 0, scale: 0.95 }}
+              initial={{ opacity: 0, scale: 0.98 }}
               animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.95 }}
-              className="bg-neutral-900 border border-neutral-800 rounded-2xl max-w-2xl w-full p-6 sm:p-8 relative shadow-2xl max-h-[90vh] overflow-y-auto"
+              exit={{ opacity: 0, scale: 0.98 }}
+              className="bg-[#F3EFE6] border border-[#1D1D1B] w-full max-w-2xl"
             >
-              <div className="flex items-center justify-between border-b border-neutral-800 pb-4 mb-6">
+              <div className="bg-[#EAE3D5] border-b border-[#1D1D1B]/20 px-6 py-4 flex items-center justify-between">
                 <div>
-                  <h3 className="text-base font-bold text-white uppercase tracking-tight">
-                    Edit Tech Radar Update
-                  </h3>
-                  <p className="text-xs text-neutral-400">
-                    Refine AI summary, key takeaways, and approval state
-                  </p>
+                  <span className="bg-[#1885D8] text-white font-mono text-[9px] font-bold uppercase px-2 py-0.5">
+                    RADAR DISPATCH
+                  </span>
+                  <h2 className="font-display font-bold text-lg uppercase mt-1 truncate max-w-md">
+                    {editingUpdate.title}
+                  </h2>
                 </div>
                 <button
+                  type="button"
                   onClick={() => setUpdateModalOpen(false)}
-                  className="p-2 rounded-lg bg-neutral-800 text-neutral-400 hover:text-white transition-colors"
+                  className="w-8 h-8 rounded-full border border-[#1D1D1B]/30 bg-white hover:bg-[#1D1D1B] hover:text-[#F3EFE6] flex items-center justify-center cursor-pointer"
                 >
-                  ✕
+                  <X className="w-4 h-4" />
                 </button>
               </div>
 
-              <form onSubmit={handleSaveUpdate} className="space-y-4">
-                <div>
-                  <label className="block text-[11px] font-mono uppercase tracking-widest text-neutral-300 mb-1">
-                    Article Title (Read-only)
-                  </label>
-                  <p className="text-xs font-semibold text-neutral-300 bg-neutral-950 p-3 rounded-lg border border-neutral-800">
-                    {editingUpdate?.title}
-                  </p>
-                </div>
-
+              <form onSubmit={handleSaveUpdate} className="p-6 space-y-4">
                 <div className="grid grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-[11px] font-mono uppercase tracking-widest text-neutral-300 mb-1">
+                    <label className="block font-mono text-[10px] font-bold uppercase mb-1.5">
                       Category
                     </label>
                     <select
                       value={updateForm.category}
                       onChange={(e) => setUpdateForm({ ...updateForm, category: e.target.value })}
-                      className="w-full bg-neutral-950 border border-neutral-800 rounded-lg px-3.5 py-2 text-xs text-neutral-300 focus:outline-none focus:border-[#D4FF00] font-mono"
+                      className="w-full px-3 py-2 bg-white border border-[#1D1D1B]/25 font-mono text-xs font-bold"
                     >
                       {BLOG_CATEGORIES.map((c) => (
                         <option key={c} value={c}>
@@ -1629,86 +1561,69 @@ const AdminDashboardPage = () => {
                       ))}
                     </select>
                   </div>
-
-                  <div>
-                    <label className="block text-[11px] font-mono uppercase tracking-widest text-neutral-300 mb-1">
-                      Approval & Status
+                  <div className="flex items-end pb-2">
+                    <label className="inline-flex items-center gap-2 font-mono text-xs font-bold uppercase cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={updateForm.approved}
+                        onChange={(e) => setUpdateForm({ ...updateForm, approved: e.target.checked })}
+                        className="w-4 h-4 accent-[#1D1D1B]"
+                      />
+                      Approved on Public Radar
                     </label>
-                    <div className="flex items-center gap-3 pt-2">
-                      <label className="inline-flex items-center gap-2 cursor-pointer text-xs font-mono text-neutral-300">
-                        <input
-                          type="checkbox"
-                          checked={updateForm.approved}
-                          onChange={(e) => setUpdateForm({ ...updateForm, approved: e.target.checked })}
-                          className="rounded bg-neutral-950 border-neutral-800 text-[#D4FF00] focus:ring-0"
-                        />
-                        <span>Approved for Public</span>
-                      </label>
-                    </div>
                   </div>
                 </div>
 
                 <div>
-                  <label className="block text-[11px] font-mono uppercase tracking-widest text-neutral-300 mb-1">
-                    AI Summary
+                  <label className="block font-mono text-[10px] font-bold uppercase mb-1.5">
+                    Summary
                   </label>
                   <textarea
-                    rows={4}
+                    rows={3}
                     value={updateForm.summary}
                     onChange={(e) => setUpdateForm({ ...updateForm, summary: e.target.value })}
-                    className="w-full bg-neutral-950 border border-neutral-800 rounded-lg px-3.5 py-2 text-xs text-white focus:outline-none focus:border-[#D4FF00] leading-relaxed"
+                    className="w-full px-3.5 py-2.5 bg-white border border-[#1D1D1B]/25 text-xs focus:outline-none"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-[11px] font-mono uppercase tracking-widest text-neutral-300 mb-1">
-                    Key Takeaways (One per line)
+                  <label className="block font-mono text-[10px] font-bold uppercase mb-1.5">
+                    Key Takeaways (one per line)
                   </label>
                   <textarea
                     rows={4}
                     value={updateForm.keyTakeaways}
                     onChange={(e) => setUpdateForm({ ...updateForm, keyTakeaways: e.target.value })}
-                    placeholder="Bullet point 1&#10;Bullet point 2"
-                    className="w-full bg-neutral-950 border border-neutral-800 rounded-lg px-3.5 py-2 text-xs text-white focus:outline-none focus:border-[#D4FF00] font-mono"
+                    className="w-full px-3.5 py-2.5 bg-white border border-[#1D1D1B]/25 font-mono text-xs focus:outline-none"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-[11px] font-mono uppercase tracking-widest text-neutral-300 mb-1">
-                    Technology Tags (Comma-separated)
+                  <label className="block font-mono text-[10px] font-bold uppercase mb-1.5">
+                    Tags (comma separated)
                   </label>
                   <input
                     type="text"
                     value={updateForm.tags}
                     onChange={(e) => setUpdateForm({ ...updateForm, tags: e.target.value })}
-                    placeholder="Flutter, Dart, Mobile"
-                    className="w-full bg-neutral-950 border border-neutral-800 rounded-lg px-3.5 py-2 text-xs text-white focus:outline-none focus:border-[#D4FF00] font-mono"
+                    className="w-full px-3.5 py-2.5 bg-white border border-[#1D1D1B]/25 font-mono text-xs focus:outline-none"
                   />
                 </div>
 
-                <div className="pt-4 border-t border-neutral-800 flex items-center justify-end gap-3">
+                <div className="pt-4 border-t border-[#1D1D1B]/15 flex items-center justify-end gap-3">
                   <button
                     type="button"
                     onClick={() => setUpdateModalOpen(false)}
-                    className="py-2.5 px-4 rounded-lg bg-neutral-800 text-neutral-300 hover:text-white text-xs font-mono transition-colors"
+                    className="px-4 py-2 bg-white border border-[#1D1D1B]/30 font-mono text-xs font-bold uppercase cursor-pointer"
                   >
                     Cancel
                   </button>
                   <button
                     type="submit"
                     disabled={savingUpdate}
-                    className="py-2.5 px-6 rounded-lg bg-white text-black hover:bg-[#D4FF00] font-bold text-xs uppercase tracking-wider transition-all duration-200 flex items-center gap-2 shadow-lg disabled:opacity-50"
+                    className="px-5 py-2 bg-[#1D1D1B] hover:bg-[#EE4B22] text-[#F3EFE6] font-mono text-xs font-bold uppercase cursor-pointer"
                   >
-                    {savingUpdate ? (
-                      <>
-                        <div className="w-3.5 h-3.5 border-2 border-black border-t-transparent rounded-full animate-spin" />
-                        Saving...
-                      </>
-                    ) : (
-                      <>
-                        <CheckCircle2 className="w-4 h-4" /> Save Changes
-                      </>
-                    )}
+                    {savingUpdate ? 'Saving...' : 'Save Dispatch'}
                   </button>
                 </div>
               </form>

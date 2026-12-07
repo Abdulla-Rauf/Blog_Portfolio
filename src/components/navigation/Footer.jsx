@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowUp, Github, Linkedin, Mail, Phone, MapPin, Globe } from 'lucide-react';
-import Button from '../ui/Button';
+import { motion } from 'framer-motion';
+import { ArrowUp, Github, Linkedin, Mail, Phone, ShieldCheck } from 'lucide-react';
 
 export const Footer = () => {
   const [istTime, setIstTime] = useState('');
@@ -12,13 +12,12 @@ export const Footer = () => {
         timeZone: 'Asia/Kolkata',
         hour: '2-digit',
         minute: '2-digit',
-        second: '2-digit',
         hour12: true,
       };
       setIstTime(new Intl.DateTimeFormat('en-US', options).format(new Date()));
     };
     updateClock();
-    const interval = setInterval(updateClock, 1000);
+    const interval = setInterval(updateClock, 15000);
     return () => clearInterval(interval);
   }, []);
 
@@ -27,141 +26,114 @@ export const Footer = () => {
   };
 
   return (
-    <footer className="relative bg-obsidian-950 border-t border-white/10 pt-20 pb-12 overflow-hidden">
-      {/* Background Subtle Watermark */}
-      <div className="absolute -bottom-10 right-0 pointer-events-none select-none opacity-[0.03] font-display font-black text-[18vw] leading-none text-white whitespace-nowrap">
-        ABDULLA RAUF
+    <footer className="bg-[#F3EFE6] border-t border-[#1D1D1B]/20">
+      {/* 3-Column Notebook Footer Grid (Matches Reference Image) */}
+      <div className="grid grid-cols-1 md:grid-cols-12 items-stretch">
+        {/* Left: Reminder + Cute Skeleton Developer Mascot */}
+        <div className="md:col-span-4 px-6 sm:px-8 py-8 border-b md:border-b-0 md:border-r border-[#1D1D1B]/20 flex items-center justify-between gap-4">
+          <div className="space-y-2">
+            <div className="font-mono text-[10px] uppercase tracking-widest text-[#6E6A61]">
+              REMINDER
+            </div>
+            <div className="text-sm font-bold text-[#1D1D1B] leading-snug">
+              Ideas are cheap.
+              <br />
+              Clean architecture ships.
+            </div>
+            <div className="font-mono text-[10px] text-[#6E6A61]">
+              Kerala, India &bull; {istTime || 'IST'}
+            </div>
+          </div>
+
+          {/* Cute Retro Skeleton Mascot with Red Cap (from Reference!) */}
+          <motion.svg
+            viewBox="0 0 80 100"
+            animate={{ y: [0, -5, 0], rotate: [-1.5, 2, -1.5] }}
+            transition={{ duration: 3.4, repeat: Infinity, ease: 'easeInOut' }}
+            whileHover={{ scale: 1.12, rotate: [0, -8, 8, 0] }}
+            className="w-16 h-20 shrink-0 cursor-pointer"
+            aria-hidden="true"
+          >
+            <rect x="26" y="14" width="28" height="8" rx="2" fill="#EE4B22" />
+            <rect x="22" y="21" width="36" height="4" rx="2" fill="#1D1D1B" />
+            <circle cx="40" cy="36" r="13" fill="#FFFFFF" stroke="#1D1D1B" strokeWidth="2" />
+            <circle cx="35" cy="35" r="2.5" fill="#1D1D1B" />
+            <circle cx="45" cy="35" r="2.5" fill="#1D1D1B" />
+            <rect x="35" y="42" width="10" height="3" fill="#1D1D1B" />
+            <line x1="40" y1="49" x2="40" y2="75" stroke="#1D1D1B" strokeWidth="3" />
+            <line x1="28" y1="57" x2="52" y2="57" stroke="#1D1D1B" strokeWidth="2.5" />
+            <line x1="28" y1="63" x2="52" y2="63" stroke="#1D1D1B" strokeWidth="2.5" />
+            <line x1="40" y1="75" x2="32" y2="94" stroke="#1D1D1B" strokeWidth="2.5" />
+            <line x1="40" y1="75" x2="48" y2="94" stroke="#1D1D1B" strokeWidth="2.5" />
+          </motion.svg>
+        </div>
+
+        {/* Center: Marigold Yellow Highlight Block with Circular Stamp */}
+        <div className="md:col-span-4 bg-[#F6B81D] px-6 sm:px-8 py-8 border-b md:border-b-0 md:border-r border-[#1D1D1B]/20 flex items-center justify-between gap-4">
+          <div className="space-y-3">
+            <div className="font-sans font-extrabold text-sm tracking-tight uppercase text-[#1D1D1B]">
+              ABDULLA.DEV
+            </div>
+            <p className="font-mono text-[11px] text-[#1D1D1B]/85 leading-relaxed max-w-[200px]">
+              Flutter, Enterprise IoT &amp; Gemini AI notebook. Open to India &amp; Europe roles.
+            </p>
+            <div className="flex items-center gap-3 pt-1">
+              <a href="https://github.com/Rauf77" target="_blank" rel="noreferrer" aria-label="GitHub" className="text-[#1D1D1B] hover:text-white transition-colors">
+                <Github className="w-4 h-4" />
+              </a>
+              <a href="https://linkedin.com/in/abdullarauf" target="_blank" rel="noreferrer" aria-label="LinkedIn" className="text-[#1D1D1B] hover:text-white transition-colors">
+                <Linkedin className="w-4 h-4" />
+              </a>
+              <a href="mailto:abdullaraufputhenpurakkal@gmail.com" aria-label="Email" className="text-[#1D1D1B] hover:text-white transition-colors">
+                <Mail className="w-4 h-4" />
+              </a>
+              <a href="tel:+918589019102" aria-label="Phone" className="text-[#1D1D1B] hover:text-white transition-colors">
+                <Phone className="w-4 h-4" />
+              </a>
+            </div>
+          </div>
+
+          {/* Circular Dashed Stamp */}
+          <div className="w-20 h-20 rounded-full border-2 border-dashed border-[#1D1D1B] flex items-center justify-center text-center p-2 shrink-0 animate-spin-slow">
+            <span className="font-mono text-[8px] font-bold uppercase leading-tight text-[#1D1D1B]">
+              ALWAYS IN BETA &bull; OPEN SOURCE MINDSET
+            </span>
+          </div>
+        </div>
+
+        {/* Right: Index Links + Back to Top */}
+        <div className="md:col-span-4 px-6 sm:px-8 py-8 flex items-end justify-between gap-4">
+          <div className="space-y-1.5 font-mono text-[10px] uppercase tracking-wider text-[#1D1D1B]">
+            <a href="#work" className="block hover:text-[#EE4B22]">PROJECTS</a>
+            <a href="#games" className="block hover:text-[#EE4B22]">TECH ARCADE</a>
+            <a href="#stack" className="block hover:text-[#EE4B22]">STACK MATRIX</a>
+            <a href="#contact" className="block hover:text-[#EE4B22]">WORK WITH ME</a>
+            <Link to="/admin" className="inline-flex items-center gap-1 font-bold text-[#1885D8] hover:text-[#EE4B22] pt-1">
+              <ShieldCheck className="w-3 h-3" />
+              <span>ADMIN CONSOLE</span>
+            </Link>
+            <div className="text-[#6E6A61] pt-2 text-[9px]">
+              &copy; {new Date().getFullYear()} Abdulla Rauf.
+            </div>
+          </div>
+
+          <motion.button
+            type="button"
+            whileHover={{ y: -3, scale: 1.08 }}
+            whileTap={{ scale: 0.92 }}
+            onClick={scrollToTop}
+            aria-label="Back to top"
+            className="w-9 h-9 rounded-full bg-[#1D1D1B] text-[#F3EFE6] hover:bg-[#EE4B22] flex items-center justify-center transition-colors cursor-pointer shrink-0"
+          >
+            <ArrowUp className="w-4 h-4" />
+          </motion.button>
+        </div>
       </div>
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-        {/* Top Editorial Callout */}
-        <div className="border-b border-white/10 pb-16">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-end">
-            <div className="lg:col-span-8">
-              <div className="font-mono text-xs text-volt uppercase tracking-widest mb-3">
-                Let's Build The Future
-              </div>
-              <h2 className="font-display font-black text-4xl sm:text-5xl md:text-6xl lg:text-7xl uppercase tracking-tighter text-white leading-none">
-                AVAILABLE FOR HIGH-IMPACT ROLES & RELOCATION.
-              </h2>
-            </div>
-            <div className="lg:col-span-4 flex flex-col sm:flex-row lg:flex-col items-start lg:items-end gap-4">
-              <Button href="#contact" variant="volt" size="lg" icon>
-                Start A Conversation
-              </Button>
-              <div className="font-mono text-xs text-zinc-400">
-                Kerala, India &bull; Europe Sponsorship Ready
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {/* Links & Information Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10 py-16 border-b border-white/10 text-xs font-mono">
-          {/* Col 1: Contact Direct */}
-          <div>
-            <div className="text-zinc-500 uppercase tracking-widest mb-4 font-bold">
-              Direct Channels
-            </div>
-            <div className="space-y-2.5">
-              <a
-                href="mailto:abdullaraufputhenpurakkal@gmail.com"
-                className="flex items-center gap-2 text-zinc-300 hover:text-volt transition-colors"
-              >
-                <Mail className="w-3.5 h-3.5 text-volt" />
-                <span>abdullaraufputhenpurakkal@gmail.com</span>
-              </a>
-              <a
-                href="tel:+918589019102"
-                className="flex items-center gap-2 text-zinc-300 hover:text-volt transition-colors"
-              >
-                <Phone className="w-3.5 h-3.5 text-volt" />
-                <span>+91 85890 19102</span>
-              </a>
-            </div>
-          </div>
-
-          {/* Col 2: Online Presences */}
-          <div>
-            <div className="text-zinc-500 uppercase tracking-widest mb-4 font-bold">
-              Profiles & Code
-            </div>
-            <div className="space-y-2.5">
-              <a
-                href="https://github.com/Rauf77"
-                target="_blank"
-                rel="noreferrer"
-                className="flex items-center gap-2 text-zinc-300 hover:text-white transition-colors"
-              >
-                <Github className="w-3.5 h-3.5" />
-                <span>github.com/Rauf77</span>
-              </a>
-              <a
-                href="https://linkedin.com/in/abdullarauf"
-                target="_blank"
-                rel="noreferrer"
-                className="flex items-center gap-2 text-zinc-300 hover:text-white transition-colors"
-              >
-                <Linkedin className="w-3.5 h-3.5" />
-                <span>linkedin.com/in/abdullarauf</span>
-              </a>
-            </div>
-          </div>
-
-          {/* Col 3: Location & Mobility */}
-          <div>
-            <div className="text-zinc-500 uppercase tracking-widest mb-4 font-bold">
-              Mobility & Time
-            </div>
-            <div className="space-y-2">
-              <div className="flex items-center gap-2 text-zinc-300">
-                <MapPin className="w-3.5 h-3.5 text-volt" />
-                <span>Kerala, India (IST)</span>
-              </div>
-              <div className="flex items-center gap-2 text-zinc-300">
-                <Globe className="w-3.5 h-3.5 text-volt" />
-                <span>Open to India & Europe Relocation</span>
-              </div>
-              <div className="text-zinc-400 mt-2">
-                Local Time: <span className="text-white font-bold">{istTime || 'Loading...'}</span>
-              </div>
-            </div>
-          </div>
-
-          {/* Col 4: Quick Jumps */}
-          <div>
-            <div className="text-zinc-500 uppercase tracking-widest mb-4 font-bold">
-              Index
-            </div>
-            <div className="grid grid-cols-2 gap-2 text-zinc-400">
-              <a href="#projects" className="hover:text-volt">Projects</a>
-              <a href="#experience" className="hover:text-volt">Experience</a>
-              <a href="#skills" className="hover:text-volt">Skills Matrix</a>
-              <a href="#services" className="hover:text-volt">Services</a>
-              <a href="#radar" className="hover:text-volt">Tech Radar</a>
-              <a href="#blog" className="hover:text-volt">AI Blog</a>
-              <Link to="/admin" className="hover:text-volt col-span-2 mt-1 text-[11px] text-zinc-500 hover:text-white flex items-center gap-1.5">
-                <span className="w-1.5 h-1.5 rounded-full bg-volt" />
-                <span>Admin Console</span>
-              </Link>
-            </div>
-          </div>
-        </div>
-
-        {/* Bottom Copyright & Back to Top */}
-        <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 font-mono text-[11px] text-zinc-500">
-          <div>
-            &copy; {new Date().getFullYear()} Abdulla Rauf. Engineered with MERN, Tailwind & Gemini AI.
-          </div>
-
-          <button
-            onClick={scrollToTop}
-            className="flex items-center gap-2 px-3 py-1.5 bg-surface border border-white/10 text-zinc-400 hover:text-volt hover:border-volt transition-colors cursor-pointer"
-          >
-            <span>BACK TO TOP</span>
-            <ArrowUp className="w-3.5 h-3.5" />
-          </button>
-        </div>
+      {/* Bottom Micro Bar */}
+      <div className="border-t border-[#1D1D1B]/20 px-6 sm:px-8 py-2.5 flex flex-col sm:flex-row items-center justify-between font-mono text-[9px] uppercase tracking-widest text-[#6E6A61] gap-2">
+        <span>COLLECTING, CONNECTING, BUILDING.</span>
+        <span>MADE WITH ☕ AND FLUTTER / MERN / GEMINI AI</span>
       </div>
     </footer>
   );
